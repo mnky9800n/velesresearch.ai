@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>data explorer | veles research</title>
-<meta name="description" content="Interactive 3D globe for the Veles Research open subsurface dataset on Amazon S3. Filter by region and depth, drag a box, and download data.">
+<meta name="description" content="Interactive 3D globe for the Veles Research open subsurface dataset on Amazon S3. Filter by region and depth, drag a box, inspect live data plots, and download SI-rescaled datasets.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://velesresearch.ai/data-explorer">
 <meta property="og:site_name" content="veles research">
 <meta property="og:title" content="open subsurface data explorer">
-<meta property="og:description" content="Explore 30+ TB of open seismic, well logs, ocean cores, and geophysical grids on an interactive globe.">
+<meta property="og:description" content="Explore 31+ TB of open seismic, well logs, ocean cores, and geophysical grids on an interactive 3D globe.">
 <meta property="og:image" content="https://velesresearch.ai/assets/veles-mark.png">
 <link rel="icon" sizes="32x32" href="https://velesresearch.ai/assets/favicon-32.png">
 <link rel="icon" sizes="128x128" href="https://velesresearch.ai/assets/favicon.png">
@@ -17,17 +17,13 @@
 :root{
   --bg:#F7F5F0;
   --surface:#EFECE5;
-  --surface-alt:#E7E3D9;
+  --surface-alt:#E5E0D5;
   --ink:#111111;
   --muted:#5A5852;
   --rule:#D6D1C6;
   --accent:#04635F;
   --accent-ink:#F7F5F0;
   --globe-bg:#09151B;
-  --globe-ocean:#0E242E;
-  --globe-land:#1E3842;
-  --globe-coast:#4E7887;
-  --globe-grid:#193541;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -43,10 +39,7 @@ body{
   -webkit-text-size-adjust:100%;
 }
 a{color:inherit}
-button,input,select{
-  font:inherit;
-  color:inherit;
-}
+button,input,select{font:inherit;color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
   outline:2px solid var(--accent);
   outline-offset:1px;
@@ -58,7 +51,7 @@ header{
   align-items:center;
   justify-content:space-between;
   gap:1rem;
-  padding:.65rem 1.15rem;
+  padding:.6rem 1.1rem;
   border-bottom:1px solid var(--rule);
   background:var(--bg);
 }
@@ -80,7 +73,7 @@ nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
   flex:1 1 auto;
   min-height:0;
   display:grid;
-  grid-template-columns:minmax(0,1fr) 410px;
+  grid-template-columns:minmax(0,1fr) 430px;
 }
 
 .stage{
@@ -98,58 +91,49 @@ nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:.45rem;
-  padding:.55rem .85rem;
+  gap:.4rem;
+  padding:.5rem .8rem;
   background:var(--bg);
   border-bottom:1px solid var(--rule);
 }
-.seg{
-  display:inline-flex;
-  border:1px solid var(--ink);
-}
+.seg{display:inline-flex;border:1px solid var(--ink)}
 .seg button{
   border:0;
   background:var(--bg);
-  padding:.3rem .65rem;
+  padding:.28rem .6rem;
   cursor:pointer;
   font-size:12px;
 }
 .seg button + button{border-left:1px solid var(--ink)}
-.seg button.active{
-  background:var(--accent);
-  color:var(--accent-ink);
-}
+.seg button.active{background:var(--accent);color:var(--accent-ink)}
 
 .btn{
   border:1px solid var(--rule);
   background:var(--surface);
-  padding:.3rem .6rem;
+  padding:.28rem .55rem;
   cursor:pointer;
   font-size:12px;
   white-space:nowrap;
 }
 .btn:hover{border-color:var(--ink)}
-.btn.primary{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--accent-ink);
-}
+.btn.active-toggle{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled{opacity:.42;cursor:not-allowed}
 
 .search-input{
-  flex:1 1 150px;
-  min-width:130px;
-  max-width:260px;
+  flex:1 1 140px;
+  min-width:120px;
+  max-width:250px;
   border:1px solid var(--rule);
   background:#fff;
-  padding:.3rem .55rem;
+  padding:.28rem .5rem;
   font-size:12px;
 }
 .select-input{
   border:1px solid var(--rule);
   background:#fff;
-  padding:.3rem .45rem;
+  padding:.28rem .42rem;
   font-size:12px;
 }
 
@@ -158,8 +142,8 @@ nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:.35rem .5rem;
-  padding:.42rem .85rem;
+  gap:.32rem .45rem;
+  padding:.4rem .8rem;
   background:var(--surface);
   border-bottom:1px solid var(--rule);
   font-size:12px;
@@ -167,10 +151,10 @@ nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
 .mod-chip{
   display:inline-flex;
   align-items:center;
-  gap:.35rem;
+  gap:.32rem;
   border:1px solid var(--rule);
   background:var(--bg);
-  padding:.18rem .48rem;
+  padding:.16rem .45rem;
   cursor:pointer;
   font-size:11.5px;
   user-select:none;
@@ -181,56 +165,79 @@ nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
 .depth-row{
   display:inline-flex;
   align-items:center;
-  gap:.3rem;
+  gap:.28rem;
   margin-left:auto;
 }
 .depth-row input[type="number"]{
-  width:68px;
+  width:66px;
   border:1px solid var(--rule);
   background:#fff;
-  padding:.18rem .35rem;
+  padding:.16rem .32rem;
   font-size:11.5px;
 }
 
 .canvas-wrap{
   position:relative;
   flex:1 1 auto;
-  min-height:360px;
+  min-height:310px;
   cursor:grab;
   touch-action:none;
 }
 .canvas-wrap.box-mode{cursor:crosshair}
 .canvas-wrap.dragging{cursor:grabbing}
 .canvas-wrap.box-mode.dragging{cursor:crosshair}
-canvas#globe{
-  display:block;
-  width:100%;
-  height:100%;
-}
+canvas#globe{display:block;width:100%;height:100%}
 
 .globe-hud-top{
   position:absolute;
-  top:.65rem;
-  left:.75rem;
+  top:.6rem;
+  left:.7rem;
   display:flex;
   flex-wrap:wrap;
-  gap:.3rem;
+  gap:.28rem;
   pointer-events:auto;
 }
 .preset-btn{
   border:1px solid rgba(214,209,198,.32);
-  background:rgba(9,21,27,.78);
+  background:rgba(9,21,27,.8);
   color:#DCE6EA;
-  padding:.22rem .5rem;
+  padding:.2rem .48rem;
   font-size:11px;
   cursor:pointer;
 }
 .preset-btn:hover{border-color:#DCE6EA;background:rgba(14,36,46,.95)}
 
+.box-banner{
+  position:absolute;
+  top:.6rem;
+  left:50%;
+  transform:translateX(-50%);
+  display:none;
+  align-items:center;
+  gap:.5rem;
+  background:rgba(17,17,17,.92);
+  color:#F7F5F0;
+  border:1px solid #FBBF24;
+  padding:.25rem .6rem;
+  font-size:11.5px;
+  z-index:15;
+  white-space:nowrap;
+}
+.box-banner.show{display:inline-flex}
+.box-banner button{
+  border:1px solid rgba(247,245,240,.4);
+  background:transparent;
+  color:#F7F5F0;
+  padding:.1rem .4rem;
+  font-size:11px;
+  cursor:pointer;
+}
+.box-banner button:hover{background:#FBBF24;color:#111;border-color:#FBBF24}
+
 .zoom-ctrls{
   position:absolute;
-  top:.65rem;
-  right:.75rem;
+  top:.6rem;
+  right:.7rem;
   display:flex;
   flex-direction:column;
   gap:2px;
@@ -239,7 +246,7 @@ canvas#globe{
   width:28px;
   height:28px;
   border:1px solid rgba(214,209,198,.35);
-  background:rgba(9,21,27,.82);
+  background:rgba(9,21,27,.84);
   color:#F7F5F0;
   cursor:pointer;
   font-size:14px;
@@ -249,29 +256,49 @@ canvas#globe{
 
 .globe-hud-bottom{
   position:absolute;
-  left:.75rem;
-  right:.75rem;
-  bottom:.6rem;
+  left:.7rem;
+  right:.7rem;
+  bottom:.55rem;
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
-  gap:.75rem;
+  gap:.6rem;
   pointer-events:none;
   font-size:11.5px;
   color:#B7CAD2;
 }
 .hud-pill{
-  background:rgba(9,21,27,.82);
+  background:rgba(9,21,27,.84);
   border:1px solid rgba(214,209,198,.25);
-  padding:.25rem .55rem;
+  padding:.22rem .5rem;
 }
+
+.depth-strip{
+  flex:0 0 auto;
+  height:112px;
+  background:#081318;
+  border-top:1px solid #26434E;
+  display:none;
+  flex-direction:column;
+}
+.depth-strip.open{display:flex}
+.depth-strip-hdr{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.2rem .75rem;
+  font-size:11px;
+  color:#9BB6C1;
+  border-bottom:1px solid #172E37;
+}
+.depth-strip canvas{display:block;width:100%;flex:1 1 auto;min-height:0;cursor:crosshair}
 
 .tooltip{
   position:absolute;
   display:none;
   pointer-events:none;
-  max-width:290px;
-  background:rgba(17,17,17,.94);
+  max-width:310px;
+  background:rgba(17,17,17,.95);
   color:#F7F5F0;
   border:1px solid #4E7887;
   padding:.45rem .6rem;
@@ -279,8 +306,9 @@ canvas#globe{
   line-height:1.35;
   z-index:20;
 }
-.tooltip .tt-title{font-weight:600;margin-bottom:.2rem}
+.tooltip .tt-title{font-weight:600;margin-bottom:.18rem}
 .tooltip .tt-meta{color:#B7CAD2}
+.tooltip .tt-desc{color:#DCE6EA;margin-top:.22rem;font-size:11px}
 
 .loading-veil{
   position:absolute;
@@ -297,7 +325,7 @@ canvas#globe{
 }
 .loading-veil.hidden{display:none}
 
-/* Right workbench inspector */
+/* Right inspector panel */
 .panel{
   display:flex;
   flex-direction:column;
@@ -306,7 +334,7 @@ canvas#globe{
   overflow:hidden;
 }
 .panel-section{
-  padding:.8rem 1rem;
+  padding:.75rem .95rem;
   border-bottom:1px solid var(--rule);
   flex:0 0 auto;
 }
@@ -315,8 +343,8 @@ canvas#globe{
   align-items:center;
   justify-content:space-between;
   gap:.5rem;
-  margin:0 0 .5rem;
-  font-size:14px;
+  margin:0 0 .45rem;
+  font-size:13.5px;
   font-weight:600;
 }
 .muted{color:var(--muted)}
@@ -324,20 +352,15 @@ canvas#globe{
 .bbox-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:.35rem;
-  margin-bottom:.5rem;
+  gap:.32rem;
+  margin-bottom:.42rem;
 }
-.bbox-cell label{
-  display:block;
-  font-size:10.5px;
-  color:var(--muted);
-  margin-bottom:2px;
-}
+.bbox-cell label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
 .bbox-cell input{
   width:100%;
   border:1px solid var(--rule);
   background:#fff;
-  padding:.2rem .3rem;
+  padding:.18rem .28rem;
   font-size:11.5px;
 }
 .opt-row{
@@ -348,53 +371,53 @@ canvas#globe{
   font-size:11.5px;
   color:var(--muted);
 }
-.opt-row label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer}
+.opt-row label{display:inline-flex;align-items:center;gap:.32rem;cursor:pointer}
 
 .stats-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.45rem;
-  margin:.55rem 0;
+  gap:.4rem;
+  margin:.5rem 0;
 }
-.stat-box{
-  background:var(--surface);
-  border:1px solid var(--rule);
-  padding:.4rem .5rem;
-}
-.stat-val{font-size:14px;font-weight:600}
+.stat-box{background:var(--surface);border:1px solid var(--rule);padding:.36rem .48rem}
+.stat-val{font-size:13.5px;font-weight:600}
 .stat-lbl{font-size:10.5px;color:var(--muted)}
 
-.z-summary{
-  font-size:11.5px;
-  color:var(--muted);
-  margin-top:.35rem;
-}
+.z-summary{font-size:11.5px;color:var(--muted);margin-top:.25rem}
 
-.dl-grid{
+.dl-primary-row{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:.4rem;
-  margin-top:.55rem;
+  grid-template-columns:1fr 1fr;
+  gap:.38rem;
+  margin-top:.5rem;
 }
-.dl-grid button{
+.dl-secondary-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.35rem;
+  margin-top:.38rem;
+}
+.dl-primary-row button, .dl-secondary-row button{
   text-align:left;
-  padding:.42rem .55rem;
+  padding:.38rem .5rem;
   font-size:11.5px;
 }
-.dl-sub{display:block;font-size:10px;opacity:.8;margin-top:1px}
+.dl-sub{display:block;font-size:10px;opacity:.82;margin-top:1px}
+.construct-note{
+  margin-top:.35rem;
+  font-size:11px;
+  color:var(--muted);
+}
 
-details.sql-box{
-  margin-top:.6rem;
-  font-size:11.5px;
-}
+details.sql-box{margin-top:.5rem;font-size:11.5px}
 details.sql-box summary{cursor:pointer;color:var(--accent)}
 details.sql-box pre{
-  margin:.4rem 0 0;
-  padding:.5rem;
+  margin:.35rem 0 0;
+  padding:.48rem;
   background:#15181A;
   color:#E6EDF0;
   overflow-x:auto;
-  font-size:11px;
+  font-size:10.5px;
   line-height:1.4;
 }
 
@@ -403,7 +426,7 @@ details.sql-box pre{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:.55rem 1rem;
+  padding:.48rem .95rem;
   background:var(--surface);
   border-bottom:1px solid var(--rule);
   font-size:12px;
@@ -414,62 +437,161 @@ details.sql-box pre{
   overflow-y:auto;
 }
 .item-row{
-  padding:.6rem 1rem;
+  padding:.58rem .95rem;
   border-bottom:1px solid var(--rule);
   cursor:pointer;
 }
 .item-row:hover{background:var(--surface)}
-.item-row.active{background:var(--surface-alt);border-left:3px solid var(--accent);padding-left:calc(1rem - 3px)}
-.item-top{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:.5rem;
-}
-.item-name{
-  font-weight:600;
-  font-size:12px;
-  word-break:break-word;
-}
+.item-row.active{background:var(--surface-alt);border-left:3px solid var(--accent);padding-left:calc(.95rem - 3px)}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem}
+.item-name{font-weight:600;font-size:12px;word-break:break-word}
 .item-size{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.item-desc{
+  margin-top:.22rem;
+  font-size:11px;
+  color:#34332F;
+  line-height:1.38;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
 .item-meta{
   display:flex;
   flex-wrap:wrap;
-  gap:.4rem .65rem;
-  margin-top:.25rem;
+  gap:.35rem .6rem;
+  margin-top:.22rem;
   font-size:11px;
   color:var(--muted);
 }
-.item-actions{
-  margin-top:.35rem;
-  display:flex;
-  gap:.4rem;
-  flex-wrap:wrap;
-}
+.item-actions{margin-top:.34rem;display:flex;gap:.35rem;flex-wrap:wrap}
 .mini-btn{
   border:1px solid var(--rule);
   background:var(--bg);
-  padding:.15rem .45rem;
+  padding:.14rem .44rem;
   font-size:11px;
   cursor:pointer;
   text-decoration:none;
 }
 .mini-btn:hover{border-color:var(--ink)}
+.mini-btn.accent{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
-.file-drawer{
-  margin-top:.45rem;
-  padding:.45rem .55rem;
+/* Dataset Inspector & Live Visualizer Modal */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(9,21,27,.68);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:1.25rem;
+  z-index:60;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(940px, 100%);
+  max-height:92vh;
+  background:var(--bg);
+  border:1px solid var(--ink);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.modal-hdr{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:1rem;
+  padding:.8rem 1.05rem;
+  border-bottom:1px solid var(--rule);
+  background:var(--surface);
+}
+.modal-hdr h2{margin:0;font-size:15px;font-weight:600}
+.modal-body{
+  overflow-y:auto;
+  padding:.95rem 1.05rem;
+  display:flex;
+  flex-direction:column;
+  gap:.85rem;
+}
+.desc-card{
   background:#fff;
   border:1px solid var(--rule);
+  padding:.7rem .85rem;
+  font-size:12.5px;
+  line-height:1.5;
+}
+.meta-kv{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));
+  gap:.45rem;
+}
+.kv-box{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:.4rem .55rem;
+  font-size:11.5px;
+}
+.kv-k{font-size:10.5px;color:var(--muted)}
+.kv-v{font-weight:600;word-break:break-word}
+
+.viz-box{
+  background:#09151B;
+  border:1px solid #26434E;
+  color:#E6EDF0;
+  padding:.65rem .75rem;
+}
+.viz-hdr{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-bottom:.45rem;
+  font-size:12px;
+}
+.viz-hdr select{
+  background:#12252E;
+  color:#F7F5F0;
+  border:1px solid #4E7887;
+  padding:.18rem .4rem;
+  font-size:11.5px;
+}
+canvas#viz-canvas{
+  display:block;
+  width:100%;
+  height:310px;
+  background:#0B1B22;
+}
+.viz-caption{
+  margin-top:.4rem;
   font-size:11px;
-  max-height:190px;
+  color:#9BB6C1;
+}
+.raw-hdr-pre{
+  margin:.45rem 0 0;
+  padding:.5rem;
+  background:#0D1C24;
+  color:#C8D8DF;
+  font-size:10.5px;
+  max-height:160px;
+  overflow:auto;
+  white-space:pre-wrap;
+}
+
+.file-drawer{
+  background:#fff;
+  border:1px solid var(--rule);
+  padding:.55rem .7rem;
+  font-size:11.5px;
+  max-height:200px;
   overflow-y:auto;
 }
 .file-line{
   display:flex;
   justify-content:space-between;
   gap:.5rem;
-  padding:.18rem 0;
+  padding:.2rem 0;
   border-bottom:1px dashed var(--rule);
 }
 .file-line:last-child{border-bottom:0}
@@ -487,13 +609,13 @@ details.sql-box pre{
   opacity:0;
   pointer-events:none;
   transition:opacity .15s;
-  z-index:50;
+  z-index:80;
 }
 .toast.show{opacity:1}
 
 @media (max-width:960px){
   body{height:auto;min-height:100vh}
-  .workbench{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  .workbench{grid-template-columns:1fr;grid-template-rows:64vh auto}
   .stage{border-right:0;border-bottom:1px solid var(--rule)}
   .panel{overflow:visible}
   .item-list{max-height:520px}
@@ -524,16 +646,17 @@ details.sql-box pre{
         <button id="mode-rotate" class="active" type="button">Rotate globe</button>
         <button id="mode-box" type="button">Draw box</button>
       </div>
-      <input class="search-input" id="search-box" type="search" placeholder="Filter name, survey, or basin" aria-label="Search datasets">
+      <input class="search-input" id="search-box" type="search" placeholder="Search name, description, or basin" aria-label="Search datasets">
       <select class="select-input" id="source-select" aria-label="Filter by source">
         <option value="">All 28 sources</option>
       </select>
+      <button class="btn" id="btn-depth-toggle" type="button" title="Toggle 3D depth stems and cross-section profile">Depth view (auto)</button>
       <button class="btn" id="btn-clear-box" type="button" disabled>Clear box</button>
       <button class="btn" id="btn-reset-view" type="button">Reset view</button>
     </div>
 
     <div class="filterbar">
-      <div id="modality-chips" style="display:flex;flex-wrap:wrap;gap:.35rem"></div>
+      <div id="modality-chips" style="display:flex;flex-wrap:wrap;gap:.32rem"></div>
       <div class="depth-row">
         <select class="select-input" id="z-domain" aria-label="Vertical domain">
           <option value="">All vertical units</option>
@@ -553,8 +676,14 @@ details.sql-box pre{
         <button class="preset-btn" data-view="-91,27.5,3.2" type="button">Gulf of America</button>
         <button class="preset-btn" data-view="4.5,53.5,3.8" type="button">North Sea</button>
         <button class="preset-btn" data-view="134,-26,2.2" type="button">Australia</button>
-        <button class="preset-btn" data-view="-100,39,2.4" type="button">US onshore</button>
-        <button class="preset-btn" data-view="-35,20,1.0" type="button">Global</button>
+        <button class="preset-btn" data-view="-98.5,38.5,3.2" type="button">Kansas / US</button>
+        <button class="preset-btn" data-view="-35,20,1.05" type="button">Global</button>
+      </div>
+
+      <div class="box-banner" id="box-banner">
+        <span id="box-banner-text">Box active</span>
+        <button id="box-banner-jump" type="button" style="display:none">Jump to box</button>
+        <button id="box-banner-clear" type="button">Clear box</button>
       </div>
 
       <div class="zoom-ctrls" aria-label="Zoom controls">
@@ -563,7 +692,7 @@ details.sql-box pre{
       </div>
 
       <div class="globe-hud-bottom">
-        <div class="hud-pill" id="cursor-coords">Drag to rotate, Shift+drag or Draw box to select a region</div>
+        <div class="hud-pill" id="cursor-coords">Drag to rotate, Shift+drag or Draw box to select, click outside box to clear</div>
         <div class="hud-pill" id="render-stat"></div>
       </div>
 
@@ -573,13 +702,21 @@ details.sql-box pre{
         <div id="loading-msg">Loading unified subsurface catalog from Amazon S3...</div>
       </div>
     </div>
+
+    <div class="depth-strip" id="depth-strip">
+      <div class="depth-strip-hdr">
+        <span id="depth-strip-title">Subsurface depth cross-section (West to East)</span>
+        <span id="depth-strip-scale">0 m to 6,000 m</span>
+      </div>
+      <canvas id="depth-canvas"></canvas>
+    </div>
   </section>
 
   <aside class="panel" aria-label="Selection and download">
     <div class="panel-section">
       <div class="panel-title">
-        <span id="sel-heading">Region selection</span>
-        <span class="muted" id="sel-badge" style="font-size:11.5px;font-weight:400">global view</span>
+        <span>Region selection and download</span>
+        <span class="muted" id="sel-badge" style="font-size:11px;font-weight:400">global view</span>
       </div>
 
       <div class="bbox-grid">
@@ -605,45 +742,53 @@ details.sql-box pre{
         </div>
         <div class="stat-box">
           <div class="stat-val" id="st-bytes">0 B</div>
-          <div class="stat-lbl">data size</div>
+          <div class="stat-lbl">raw S3 size</div>
         </div>
       </div>
 
       <div class="z-summary" id="z-summary"></div>
 
-      <div class="dl-grid">
-        <button class="btn primary" id="dl-sh" type="button">
-          Download AWS CLI script
-          <span class="dl-sub">pull matching S3 data (.sh)</span>
+      <div class="dl-primary-row">
+        <button class="btn primary" id="dl-constructed-csv" type="button">
+          Construct dataset (CSV)
+          <span class="dl-sub">lat/lon/depth, UTM, SI values, raw URL</span>
         </button>
-        <button class="btn primary" id="dl-py" type="button">
-          Download Python script
-          <span class="dl-sub">no AWS CLI needed (.py)</span>
+        <button class="btn primary" id="dl-constructed-json" type="button">
+          Construct dataset (JSON)
+          <span class="dl-sub">rescaled SI units + provenance</span>
         </button>
-        <button class="btn" id="dl-csv" type="button">
-          Export metadata CSV
-          <span class="dl-sub">locations, depths, S3 paths</span>
+      </div>
+      <div class="construct-note" id="construct-note">Draw a box to construct an SI-rescaled table of measurements inside that region.</div>
+
+      <div class="dl-secondary-row">
+        <button class="btn" id="dl-sh" type="button">
+          AWS CLI (.sh)
+          <span class="dl-sub">raw S3 files</span>
+        </button>
+        <button class="btn" id="dl-py" type="button">
+          Python (.py)
+          <span class="dl-sub">raw S3 files</span>
         </button>
         <button class="btn" id="dl-geojson" type="button">
-          Export GeoJSON
-          <span class="dl-sub">QGIS and GeoPandas ready</span>
+          GeoJSON
+          <span class="dl-sub">catalog bounds</span>
         </button>
       </div>
 
       <details class="sql-box">
-        <summary>Query full GeoParquet catalog and 1.5M+ point measurements</summary>
+        <summary>Query full 1.56M-row GeoParquet dataset in DuckDB</summary>
         <pre id="sql-preview"></pre>
-        <div style="margin-top:.4rem;display:flex;gap:.4rem;flex-wrap:wrap">
+        <div style="margin-top:.38rem;display:flex;gap:.38rem;flex-wrap:wrap">
           <button class="mini-btn" id="btn-copy-sql" type="button">Copy DuckDB query</button>
-          <a class="mini-btn" id="link-catalog-pq" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/catalog.parquet">catalog.parquet</a>
-          <a class="mini-btn" id="link-meas-pq" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/harmonized/measurements.parquet">measurements.parquet</a>
+          <a class="mini-btn" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/catalog.parquet">catalog.parquet</a>
+          <a class="mini-btn" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/harmonized/measurements.parquet">measurements.parquet</a>
         </div>
       </details>
     </div>
 
     <div class="list-head">
       <span id="list-count">Matched datasets</span>
-      <select class="select-input" id="sort-select" aria-label="Sort matched datasets" style="font-size:11.5px;padding:.15rem .35rem">
+      <select class="select-input" id="sort-select" aria-label="Sort matched datasets" style="font-size:11.5px;padding:.14rem .32rem">
         <option value="bytes">Largest first</option>
         <option value="depth">Deepest first</option>
         <option value="name">Name A-Z</option>
@@ -654,6 +799,45 @@ details.sql-box pre{
   </aside>
 </div>
 
+<!-- Dataset Inspector and Live Visualization Modal -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <h2 id="modal-title">Dataset</h2>
+        <div class="muted" id="modal-subtitle" style="font-size:11.5px;margin-top:2px"></div>
+      </div>
+      <div style="display:flex;gap:.4rem;align-items:center">
+        <button class="mini-btn" id="modal-dl-row" type="button">Download row CSV</button>
+        <button class="mini-btn" id="modal-copy-cli" type="button">Copy aws cli</button>
+        <button class="btn" id="modal-close" type="button">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="desc-card" id="modal-desc"></div>
+      <div class="meta-kv" id="modal-kv"></div>
+
+      <div class="viz-box">
+        <div class="viz-hdr">
+          <span id="viz-title">Live data visualization</span>
+          <div id="viz-controls" style="display:flex;gap:.4rem;align-items:center"></div>
+        </div>
+        <canvas id="viz-canvas"></canvas>
+        <div class="viz-caption" id="viz-caption">Loading preview from S3...</div>
+        <details id="viz-hdr-details" style="display:none;margin-top:.45rem;font-size:11px">
+          <summary style="cursor:pointer;color:#5EEAD4">Raw file header</summary>
+          <pre class="raw-hdr-pre" id="viz-hdr-pre"></pre>
+        </details>
+      </div>
+
+      <div>
+        <div style="font-weight:600;margin-bottom:.35rem;font-size:12px">Raw files on S3 (direct anonymous download)</div>
+        <div class="file-drawer" id="modal-files">Listing S3 objects...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -662,7 +846,8 @@ details.sql-box pre{
   const REGION = "us-west-2";
   const BUCKET_URL = `https://${BUCKET}.s3.${REGION}.amazonaws.com/`;
   const INDEX_URL = `${BUCKET_URL}data/index/explorer.json`;
-  const LAND_URLS = ["https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/land.json", "/data-explorer/land.json", "./land.json"];
+  const TILE_MANIFEST_URL = `${BUCKET_URL}data/harmonized/tiles/manifest.json`;
+  const LAND_URLS = [`${BUCKET_URL}data/index/land.json`, "/data-explorer/land.json", "./land.json"];
 
   const MODALITY_META = {
     seismic_3d:      { label: "Seismic 3D",      color: "#2DD4BF" },
@@ -676,13 +861,23 @@ details.sql-box pre{
     ocean_surface:   { label: "Ocean surface",   color: "#38BDF8" },
   };
 
+  // Standard IBM-037 EBCDIC -> ASCII table for SEG-Y textual headers
+  const EBCDIC_MAP = (
+    "                " + "                " + "                " + "                " +
+    "           .<(+|" + "&         !$*); " + "-/        |,%_>?" + "         `:#@'=\"" +
+    " abcdefghi      " + " jklmnopqr      " + " ~stuvwxyz      " + "                " +
+    "{ABCDEFGHI      " + "}JKLMNOPQR      " + "\\ STUVWXYZ      " + "0123456789      "
+  );
+
   const DEG = Math.PI / 180;
   const RAD = 180 / Math.PI;
 
   let catalog = null;
-  let landRings = [];       // Array of Float32Array [vx,vy,vz, ...]
-  let footprints = [];      // Array of { idx, color, pts: Float32Array }
-  let itemVecs = null;      // Float32Array [vx,vy,vz, ...] length = 3 * N
+  let tileManifest = null;
+  const tileCache = new Map();
+  let landRings = [];
+  let footprints = [];
+  let itemVecs = null;
   let itemModColors = [];
   let enabledMods = new Set(Object.keys(MODALITY_META));
 
@@ -690,19 +885,25 @@ details.sql-box pre{
   let rotLon = -42;
   let rotLat = 24;
   let zoom = 1.05;
-  let mode = "rotate"; // "rotate" | "box"
-  let selBox = null;   // { w, s, e, n } or null
-  let dragBox = null;  // live drag preview { w, s, e, n }
+  let mode = "rotate";
+  let depthPref = "auto"; // "auto" | "on" | "off"
+  let selBox = null;
+  let dragBox = null;
   let hoveredIdx = -1;
   let focusedIdx = -1;
   let matchedIndices = [];
   let matchedMask = null;
+  let visibleDepthBars = []; // [{idx, sx, topY, botY}] for depth-strip hover
   let listLimit = 80;
+  let modalIdx = -1;
 
   // DOM refs
   const canvas = document.getElementById("globe");
   const ctx = canvas.getContext("2d");
   const wrap = document.getElementById("canvas-wrap");
+  const depthStrip = document.getElementById("depth-strip");
+  const depthCanvas = document.getElementById("depth-canvas");
+  const depthCtx = depthCanvas.getContext("2d");
   const tooltip = document.getElementById("tooltip");
   const cursorCoords = document.getElementById("cursor-coords");
   const renderStat = document.getElementById("render-stat");
@@ -710,6 +911,9 @@ details.sql-box pre{
   const loadingMsg = document.getElementById("loading-msg");
   const itemListEl = document.getElementById("item-list");
   const toastEl = document.getElementById("toast");
+  const boxBanner = document.getElementById("box-banner");
+  const boxBannerText = document.getElementById("box-banner-text");
+  const boxBannerJump = document.getElementById("box-banner-jump");
 
   const boxW = document.getElementById("box-w");
   const boxS = document.getElementById("box-s");
@@ -723,19 +927,26 @@ details.sql-box pre{
   const zMaxEl = document.getElementById("z-max");
   const sortEl = document.getElementById("sort-select");
 
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const vizCanvas = document.getElementById("viz-canvas");
+  const vizCtx = vizCanvas.getContext("2d");
+
   let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   function fmtBytes(b) {
     if (!b || b <= 0) return "0 B";
     const units = ["B", "KB", "MB", "GB", "TB", "PB"];
-    let i = 0;
-    let v = b;
+    let i = 0, v = b;
     while (v >= 1000 && i < units.length - 1) { v /= 1000; i++; }
     return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + " " + units[i];
   }
@@ -748,10 +959,45 @@ details.sql-box pre{
     return `${Math.round(v).toLocaleString()} ${uLabel}`;
   }
 
+  function fmtDepthShort(dm, z1, unit) {
+    if (unit === "twt_ms" && z1) return `${(z1 / 1000).toFixed(1)}s`;
+    if (dm != null && dm > 0) return dm >= 1000 ? `${(dm / 1000).toFixed(1)}km` : `${Math.round(dm)}m`;
+    return "";
+  }
+
+  // Exact WGS84 lon/lat -> UTM (matches indexer/utm.py)
+  function lonLatToUtm(lon, lat, depthM, elevM, waterDepthM) {
+    const a = 6378137.0, f = 1 / 298.257223563;
+    const e2 = f * (2 - f), ep2 = e2 / (1 - e2), k0 = 0.9996;
+    const latC = Math.max(-80, Math.min(84, lat));
+    const lonN = (((lon + 180) % 360) + 360) % 360 - 180;
+    const zone = Math.max(1, Math.min(60, Math.floor((lonN + 180) / 6) + 1));
+    const hemi = lat >= 0 ? "N" : "S";
+    const phi = latC * DEG, lam = lonN * DEG, lam0 = ((zone - 1) * 6 - 180 + 3) * DEG;
+    const sp = Math.sin(phi), cp = Math.cos(phi), tp = Math.tan(phi);
+    const N = a / Math.sqrt(1 - e2 * sp * sp);
+    const T = tp * tp, C = ep2 * cp * cp, A = cp * (lam - lam0);
+    const e4 = e2 * e2, e6 = e4 * e2;
+    const M = a * (
+      (1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
+      - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi)
+      + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi)
+      - (35 * e6 / 3072) * Math.sin(6 * phi)
+    );
+    const A2 = A * A, A3 = A2 * A, A4 = A2 * A2, A5 = A4 * A, A6 = A4 * A2;
+    const utmx = k0 * N * (A + (1 - T + C) * A3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A5 / 120) + 500000;
+    let utmy = k0 * (M + N * tp * (A2 / 2 + (5 - T + 9 * C + 4 * C * C) * A4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A6 / 720));
+    if (lat < 0) utmy += 10000000;
+    const d = depthM != null ? depthM : 0;
+    let utmz = null;
+    if (elevM != null) utmz = elevM - d;
+    else if (waterDepthM != null) utmz = -waterDepthM - d;
+    else if (depthM != null) utmz = -d;
+    return { utmx: Math.round(utmx * 100) / 100, utmy: Math.round(utmy * 100) / 100, utmz: utmz != null ? Math.round(utmz * 100) / 100 : null, zone: `${zone}${hemi}` };
+  }
+
   function lonLatToVec(lon, lat) {
-    const lam = lon * DEG;
-    const phi = lat * DEG;
-    const cp = Math.cos(phi);
+    const lam = lon * DEG, phi = lat * DEG, cp = Math.cos(phi);
     return [cp * Math.sin(lam), Math.sin(phi), cp * Math.cos(lam)];
   }
 
@@ -759,43 +1005,30 @@ details.sql-box pre{
     const arr = new Float32Array(ring.length * 3);
     for (let i = 0; i < ring.length; i++) {
       const [vx, vy, vz] = lonLatToVec(ring[i][0], ring[i][1]);
-      arr[i * 3] = vx;
-      arr[i * 3 + 1] = vy;
-      arr[i * 3 + 2] = vz;
+      arr[i * 3] = vx; arr[i * 3 + 1] = vy; arr[i * 3 + 2] = vz;
     }
     return arr;
   }
 
   function getGlobeMetrics() {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    const baseR = Math.min(w, h) * 0.43;
-    return { w, h, cx: w / 2, cy: h / 2, R: baseR * zoom };
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    return { w, h, cx: w / 2, cy: h / 2, R: Math.min(w, h) * 0.43 * zoom };
   }
 
   function rotTrig() {
-    const lam0 = rotLon * DEG;
-    const phi0 = rotLat * DEG;
-    return {
-      cosL: Math.cos(lam0),
-      sinL: Math.sin(lam0),
-      cosP: Math.cos(phi0),
-      sinP: Math.sin(phi0),
-    };
+    const lam0 = rotLon * DEG, phi0 = rotLat * DEG;
+    return { cosL: Math.cos(lam0), sinL: Math.sin(lam0), cosP: Math.cos(phi0), sinP: Math.sin(phi0) };
   }
 
   function screenToLonLat(sx, sy, clampEdge) {
     const { cx, cy, R } = getGlobeMetrics();
-    let x = (sx - cx) / R;
-    let y = (cy - sy) / R;
+    let x = (sx - cx) / R, y = (cy - sy) / R;
     const r2 = x * x + y * y;
     let z;
     if (r2 > 1) {
       if (!clampEdge) return null;
       const inv = 1 / Math.sqrt(r2);
-      x *= inv;
-      y *= inv;
-      z = 0;
+      x *= inv; y *= inv; z = 0;
     } else {
       z = Math.sqrt(1 - r2);
     }
@@ -804,30 +1037,21 @@ details.sql-box pre{
     const z1 = -y * sinP + z * cosP;
     const vx = x * cosL + z1 * sinL;
     const vz = -x * sinL + z1 * cosL;
-    const lat = Math.asin(Math.max(-1, Math.min(1, y1))) * RAD;
-    const lon = Math.atan2(vx, vz) * RAD;
-    return [lon, lat];
+    return [Math.atan2(vx, vz) * RAD, Math.asin(Math.max(-1, Math.min(1, y1))) * RAD];
   }
 
-  // Project a 3D ring onto the orthographic front hemisphere, clamping horizon crossings to the limb
   function clipRingToFront(ringVecs, cosL, sinL, cosP, sinP) {
     const n = ringVecs.length / 3;
-    const xs = new Float32Array(n);
-    const ys = new Float32Array(n);
-    const zs = new Float32Array(n);
-    let anyFront = false;
-    let allFront = true;
+    const xs = new Float32Array(n), ys = new Float32Array(n), zs = new Float32Array(n);
+    let anyFront = false, allFront = true;
     for (let i = 0; i < n; i++) {
-      const vx = ringVecs[i * 3];
-      const vy = ringVecs[i * 3 + 1];
-      const vz = ringVecs[i * 3 + 2];
+      const vx = ringVecs[i * 3], vy = ringVecs[i * 3 + 1], vz = ringVecs[i * 3 + 2];
       const x1 = vx * cosL - vz * sinL;
       const z1 = vx * sinL + vz * cosL;
       const y2 = vy * cosP - z1 * sinP;
       const z2 = vy * sinP + z1 * cosP;
       xs[i] = x1; ys[i] = y2; zs[i] = z2;
-      if (z2 >= 0) anyFront = true;
-      else allFront = false;
+      if (z2 >= 0) anyFront = true; else allFront = false;
     }
     if (!anyFront) return [];
     const out = [];
@@ -837,9 +1061,8 @@ details.sql-box pre{
     }
     for (let i = 0; i < n; i++) {
       const x = xs[i], y = ys[i], z = zs[i];
-      if (z >= 0) {
-        out.push(x, y);
-      } else {
+      if (z >= 0) out.push(x, y);
+      else {
         const len = Math.hypot(x, y);
         if (len > 1e-5) out.push(x / len, y / len);
       }
@@ -848,8 +1071,7 @@ details.sql-box pre{
   }
 
   function traceBoxRing(box) {
-    const pts = [];
-    const steps = 20;
+    const pts = [], steps = 20;
     const { w, s, e, n } = box;
     const spanLon = e >= w ? (e - w) : (360 - w + e);
     for (let i = 0; i <= steps; i++) {
@@ -867,6 +1089,19 @@ details.sql-box pre{
     return encodeRingVecs(pts);
   }
 
+  function isDepthModeActive() {
+    if (depthPref === "on") return true;
+    if (depthPref === "off") return false;
+    return zoom >= 1.8 || Boolean(selBox);
+  }
+
+  function pointInBox(lon, lat, box) {
+    if (!box) return false;
+    if (lat < box.s || lat > box.n) return false;
+    if (box.w <= box.e) return lon >= box.w && lon <= box.e;
+    return lon >= box.w || lon <= box.e;
+  }
+
   let rafPending = false;
   function requestRender() {
     if (!rafPending) {
@@ -874,40 +1109,52 @@ details.sql-box pre{
       requestAnimationFrame(() => {
         rafPending = false;
         renderGlobe();
+        renderDepthStrip();
       });
     }
   }
 
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = wrap.clientWidth;
-    const h = wrap.clientHeight;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
     canvas.width = Math.max(1, Math.floor(w * dpr));
     canvas.height = Math.max(1, Math.floor(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (depthStrip.classList.contains("open")) {
+      const dw = depthCanvas.clientWidth, dh = depthCanvas.clientHeight;
+      depthCanvas.width = Math.max(1, Math.floor(dw * dpr));
+      depthCanvas.height = Math.max(1, Math.floor(dh * dpr));
+      depthCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     requestRender();
   }
 
   function renderGlobe() {
     const { w, h, cx, cy, R } = getGlobeMetrics();
     const { cosL, sinL, cosP, sinP } = rotTrig();
+    const showDepth = isDepthModeActive();
+
+    // Show/hide depth strip smoothly when crossing zoom threshold or box active
+    const stripShouldOpen = Boolean(catalog && showDepth);
+    if (depthStrip.classList.contains("open") !== stripShouldOpen) {
+      depthStrip.classList.toggle("open", stripShouldOpen);
+      setTimeout(resizeCanvas, 0);
+    }
 
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle deep-space backdrop gradient
     const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(w, h) * 0.78);
     bgGrad.addColorStop(0, "#102732");
     bgGrad.addColorStop(1, "#071116");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Clip to sphere disk
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.closePath();
 
-    // Bathymetric ocean sphere fill
     const oceanGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.08, cx, cy, R * 1.05);
     oceanGrad.addColorStop(0, "#143746");
     oceanGrad.addColorStop(0.65, "#0D242F");
@@ -916,7 +1163,7 @@ details.sql-box pre{
     ctx.fill();
     ctx.clip();
 
-    // Graticule (every 30 deg, or 15 deg when zoomed in)
+    // Graticule
     const step = zoom > 2.2 ? 15 : 30;
     ctx.strokeStyle = "rgba(78, 120, 135, 0.22)";
     ctx.lineWidth = 0.75;
@@ -925,36 +1172,24 @@ details.sql-box pre{
       let started = false;
       for (let lat = -85; lat <= 85; lat += 5) {
         const [vx, vy, vz] = lonLatToVec(lon, lat);
-        const x1 = vx * cosL - vz * sinL;
-        const z1 = vx * sinL + vz * cosL;
-        const y2 = vy * cosP - z1 * sinP;
-        const z2 = vy * sinP + z1 * cosP;
+        const x1 = vx * cosL - vz * sinL, z1 = vx * sinL + vz * cosL;
+        const y2 = vy * cosP - z1 * sinP, z2 = vy * sinP + z1 * cosP;
         if (z2 >= 0) {
-          const sx = cx + x1 * R;
-          const sy = cy - y2 * R;
-          if (!started) { ctx.moveTo(sx, sy); started = true; }
-          else ctx.lineTo(sx, sy);
-        } else {
-          started = false;
-        }
+          const sx = cx + x1 * R, sy = cy - y2 * R;
+          if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+        } else started = false;
       }
     }
     for (let lat = -60; lat <= 60; lat += step) {
       let started = false;
       for (let lon = -180; lon <= 180; lon += 5) {
         const [vx, vy, vz] = lonLatToVec(lon, lat);
-        const x1 = vx * cosL - vz * sinL;
-        const z1 = vx * sinL + vz * cosL;
-        const y2 = vy * cosP - z1 * sinP;
-        const z2 = vy * sinP + z1 * cosP;
+        const x1 = vx * cosL - vz * sinL, z1 = vx * sinL + vz * cosL;
+        const y2 = vy * cosP - z1 * sinP, z2 = vy * sinP + z1 * cosP;
         if (z2 >= 0) {
-          const sx = cx + x1 * R;
-          const sy = cy - y2 * R;
-          if (!started) { ctx.moveTo(sx, sy); started = true; }
-          else ctx.lineTo(sx, sy);
-        } else {
-          started = false;
-        }
+          const sx = cx + x1 * R, sy = cy - y2 * R;
+          if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+        } else started = false;
       }
     }
     ctx.stroke();
@@ -968,31 +1203,26 @@ details.sql-box pre{
       const clipped = clipRingToFront(landRings[r], cosL, sinL, cosP, sinP);
       if (clipped.length < 6) continue;
       ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
-      for (let i = 2; i < clipped.length; i += 2) {
-        ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
-      }
+      for (let i = 2; i < clipped.length; i += 2) ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
       ctx.closePath();
     }
     ctx.fill();
     ctx.stroke();
 
-    // Seismic survey footprints (when zoomed or always subtly visible)
+    // Survey footprints
+    const activeBox = dragBox || selBox;
     if (catalog && footprints.length) {
-      const hasBox = Boolean(selBox || dragBox);
       for (let f = 0; f < footprints.length; f++) {
         const fp = footprints[f];
-        const modName = catalog.modalities[fp.m];
-        if (!enabledMods.has(modName)) continue;
+        if (!enabledMods.has(catalog.modalities[fp.m])) continue;
         const isMatched = matchedMask && matchedMask[fp.i] === 1;
         const clipped = clipRingToFront(fp.vecs, cosL, sinL, cosP, sinP);
         if (clipped.length < 6) continue;
         ctx.beginPath();
         ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
-        for (let i = 2; i < clipped.length; i += 2) {
-          ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
-        }
+        for (let i = 2; i < clipped.length; i += 2) ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
         ctx.closePath();
-        ctx.fillStyle = isMatched ? "rgba(45, 212, 191, 0.34)" : (hasBox ? "rgba(45, 212, 191, 0.06)" : "rgba(45, 212, 191, 0.18)");
+        ctx.fillStyle = isMatched ? "rgba(45, 212, 191, 0.34)" : (activeBox ? "rgba(45, 212, 191, 0.08)" : "rgba(45, 212, 191, 0.18)");
         ctx.strokeStyle = isMatched ? "#5EEAD4" : "rgba(45, 212, 191, 0.25)";
         ctx.lineWidth = isMatched ? 1.0 : 0.5;
         ctx.fill();
@@ -1000,18 +1230,20 @@ details.sql-box pre{
       }
     }
 
-    // Dataset points
+    // Dataset points (preserve real modality colors at lower alpha when a box is active, full alpha otherwise!)
     let visibleCount = 0;
+    const labelCandidates = [];
     if (catalog && itemVecs) {
-      const N = catalog.items.x.length;
-      const mods = catalog.items.m;
+      const it = catalog.items;
+      const N = it.x.length;
+      const mods = it.m;
       const modNames = catalog.modalities;
-      const hasBox = Boolean(selBox || dragBox);
-      const basePt = zoom > 3 ? 3.2 : zoom > 1.6 ? 2.4 : 1.9;
+      const basePt = zoom > 3 ? 3.5 : zoom > 1.7 ? 2.6 : 2.1;
 
-      // Draw unmatched muted points first when a box is active
-      if (hasBox) {
-        ctx.fillStyle = "rgba(148, 175, 186, 0.16)";
+      if (activeBox) {
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        const dimBuckets = new Map();
         for (let i = 0; i < N; i++) {
           if (matchedMask[i] === 1) continue;
           if (!enabledMods.has(modNames[mods[i]])) continue;
@@ -1021,15 +1253,25 @@ details.sql-box pre{
           if (z2 < 0) continue;
           const x1 = vx * cosL - vz * sinL;
           const y2 = vy * cosP - z1 * sinP;
-          const sx = cx + x1 * R;
-          const sy = cy - y2 * R;
+          const sx = cx + x1 * R, sy = cy - y2 * R;
           if (sx < -4 || sx > w + 4 || sy < -4 || sy > h + 4) continue;
-          ctx.fillRect(sx - 0.9, sy - 0.9, 1.8, 1.8);
+          const c = itemModColors[i];
+          let arr = dimBuckets.get(c);
+          if (!arr) { arr = []; dimBuckets.set(c, arr); }
+          arr.push(sx, sy);
         }
+        for (const [color, coords] of dimBuckets.entries()) {
+          ctx.fillStyle = color;
+          for (let j = 0; j < coords.length; j += 2) ctx.fillRect(coords[j] - 1, coords[j + 1] - 1, 2, 2);
+        }
+        ctx.restore();
       }
 
-      // Group matched points by modality color for fast batched fills
+      // Matched points + zoom-level 3D radial depth stems!
       const buckets = new Map();
+      const stemLimit = zoom > 2.8 ? 900 : 450;
+      let stemsDrawn = 0;
+
       for (let k = 0; k < matchedIndices.length; k++) {
         const i = matchedIndices[k];
         const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
@@ -1038,14 +1280,38 @@ details.sql-box pre{
         if (z2 < 0) continue;
         const x1 = vx * cosL - vz * sinL;
         const y2 = vy * cosP - z1 * sinP;
-        const sx = cx + x1 * R;
-        const sy = cy - y2 * R;
+        const sx = cx + x1 * R, sy = cy - y2 * R;
         if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
         visibleCount++;
         const c = itemModColors[i];
         let arr = buckets.get(c);
         if (!arr) { arr = []; buckets.set(c, arr); }
         arr.push(sx, sy);
+
+        // At zoom >= 1.8 (or Depth On), draw vertical subsurface depth stem down into Earth
+        if (showDepth && stemsDrawn < stemLimit) {
+          const dm = it.dm[i];
+          if (dm && dm > 10) {
+            const stemPx = Math.min(28, 3 + Math.log10(1 + dm) * 5.2);
+            // Project slightly inward toward sphere center (true 3D radial inward depth!)
+            const rLen = Math.hypot(x1, y2) || 1;
+            const dx = (-x1 / rLen) * stemPx * 0.45;
+            const dy = (y2 / rLen) * stemPx * 0.45 + stemPx * 0.72;
+            ctx.strokeStyle = c;
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + dx, sy + dy);
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+            stemsDrawn++;
+            if (labelCandidates.length < 36 && (dm >= 500 || it.b[i] > 5e9)) {
+              const lbl = fmtDepthShort(dm, it.z1[i], catalog.units[it.zu[i]]);
+              if (lbl) labelCandidates.push({ sx: sx + dx, sy: sy + dy, lbl, color: c });
+            }
+          }
+        }
       }
 
       const half = basePt / 2;
@@ -1056,6 +1322,22 @@ details.sql-box pre{
         }
       }
 
+      // Non-overlapping depth labels when zoomed in
+      if (showDepth && zoom >= 2.2 && labelCandidates.length) {
+        ctx.font = "10px Consolas, monospace";
+        const placed = [];
+        for (const lc of labelCandidates) {
+          if (placed.some(p => Math.abs(p.x - lc.sx) < 42 && Math.abs(p.y - lc.sy) < 13)) continue;
+          placed.push({ x: lc.sx, y: lc.sy });
+          ctx.fillStyle = "rgba(9,21,27,0.78)";
+          const tw = ctx.measureText(lc.lbl).width + 6;
+          ctx.fillRect(lc.sx + 3, lc.sy - 8, tw, 12);
+          ctx.fillStyle = lc.color;
+          ctx.fillText(lc.lbl, lc.sx + 6, lc.sy + 1);
+          if (placed.length >= 16) break;
+        }
+      }
+
       // Highlight hovered or focused item
       for (const special of [focusedIdx, hoveredIdx]) {
         if (special < 0) continue;
@@ -1063,10 +1345,8 @@ details.sql-box pre{
         const z1 = vx * sinL + vz * cosL;
         const z2 = vy * sinP + z1 * cosP;
         if (z2 < 0) continue;
-        const x1 = vx * cosL - vz * sinL;
-        const y2 = vy * cosP - z1 * sinP;
-        const sx = cx + x1 * R;
-        const sy = cy - y2 * R;
+        const x1 = vx * cosL - vz * sinL, y2 = vy * cosP - z1 * sinP;
+        const sx = cx + x1 * R, sy = cy - y2 * R;
         ctx.beginPath();
         ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
@@ -1077,22 +1357,21 @@ details.sql-box pre{
       }
     }
 
-    // Active or dragging geodesic bounding box
-    const activeBox = dragBox || selBox;
+    // Active or dragging bounding box
+    let boxOnFront = false;
     if (activeBox) {
       const boxVecs = traceBoxRing(activeBox);
       const clipped = clipRingToFront(boxVecs, cosL, sinL, cosP, sinP);
       if (clipped.length >= 6) {
+        boxOnFront = true;
         ctx.beginPath();
         ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
-        for (let i = 2; i < clipped.length; i += 2) {
-          ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
-        }
+        for (let i = 2; i < clipped.length; i += 2) ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
         ctx.closePath();
         ctx.fillStyle = dragBox ? "rgba(251, 191, 36, 0.22)" : "rgba(45, 212, 191, 0.16)";
         ctx.fill();
         ctx.strokeStyle = dragBox ? "#FBBF24" : "#F7F5F0";
-        ctx.lineWidth = 1.75;
+        ctx.lineWidth = 1.8;
         ctx.setLineDash(dragBox ? [5, 4] : []);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -1101,7 +1380,20 @@ details.sql-box pre{
 
     ctx.restore();
 
-    // Subtle crisp atmospheric rim around sphere
+    // Update top-center box banner so user always knows box state and can jump or clear
+    if (selBox && !dragBox) {
+      boxBanner.classList.add("show");
+      if (boxOnFront) {
+        boxBannerText.textContent = `Box ${selBox.w.toFixed(1)}, ${selBox.s.toFixed(1)} to ${selBox.e.toFixed(1)}, ${selBox.n.toFixed(1)} (click outside to clear)`;
+        boxBannerJump.style.display = "none";
+      } else {
+        boxBannerText.textContent = `Selection box is on far side of globe`;
+        boxBannerJump.style.display = "inline-block";
+      }
+    } else {
+      boxBanner.classList.remove("show");
+    }
+
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(130, 178, 194, 0.45)";
@@ -1109,13 +1401,103 @@ details.sql-box pre{
     ctx.stroke();
 
     if (catalog) {
-      renderStat.textContent = `${visibleCount.toLocaleString()} visible on front hemisphere`;
+      renderStat.textContent = `${visibleCount.toLocaleString()} visible | zoom ${zoom.toFixed(1)}x${showDepth ? " | depth bars on" : ""}`;
     }
   }
 
+  // Live West-to-East subsurface depth cross-section strip beneath the globe
+  function renderDepthStrip() {
+    if (!catalog || !depthStrip.classList.contains("open")) return;
+    const w = depthCanvas.clientWidth, h = depthCanvas.clientHeight;
+    if (w < 20 || h < 20) return;
+
+    depthCtx.clearRect(0, 0, w, h);
+    depthCtx.fillStyle = "#081318";
+    depthCtx.fillRect(0, 0, w, h);
+
+    const it = catalog.items;
+    const { cosL, sinL, cosP, sinP } = rotTrig();
+    const bars = [];
+    let minLon = Infinity, maxLon = -Infinity, maxD = 500;
+
+    for (let k = 0; k < matchedIndices.length && bars.length < 1800; k++) {
+      const i = matchedIndices[k];
+      const dm = it.dm[i];
+      if (dm == null || dm <= 0) continue;
+      if (!selBox) {
+        const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
+        const z1 = vx * sinL + vz * cosL;
+        const z2 = vy * sinP + z1 * cosP;
+        if (z2 < 0.25) continue;
+      }
+      const lon = it.x[i];
+      const wd = it.wd[i] || 0;
+      const totD = Math.min(15000, wd + dm); // cap outlier hypocenters at 15 km for crisp crustal profile
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+      if (totD > maxD) maxD = totD;
+      bars.push({ idx: i, lon, wd, dm: Math.min(15000, dm), totD, color: itemModColors[i] });
+    }
+
+    const padL = 44, padR = 14, padT = 8, padB = 16;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    visibleDepthBars = [];
+
+    if (!bars.length) {
+      depthCtx.fillStyle = "#7B98A4";
+      depthCtx.font = "11px Consolas, monospace";
+      depthCtx.fillText("No depth-tagged datasets in current view", padL, h / 2);
+      return;
+    }
+
+    if (maxLon - minLon < 0.2) { minLon -= 0.5; maxLon += 0.5; }
+    document.getElementById("depth-strip-title").textContent =
+      `Subsurface depth profile (${minLon.toFixed(1)} to ${maxLon.toFixed(1)} deg E, ${bars.length.toLocaleString()} depth records)`;
+    document.getElementById("depth-strip-scale").textContent = `0 m down to ${Math.round(maxD).toLocaleString()} m (click bar to inspect)`;
+
+    // Depth grid lines
+    depthCtx.strokeStyle = "rgba(78, 120, 135, 0.25)";
+    depthCtx.fillStyle = "#8EAAB5";
+    depthCtx.font = "10px Consolas, monospace";
+    for (const frac of [0, 0.5, 1]) {
+      const y = padT + frac * ph;
+      depthCtx.beginPath(); depthCtx.moveTo(padL, y); depthCtx.lineTo(w - padR, y); depthCtx.stroke();
+      const dLbl = frac === 0 ? "0m" : (maxD * frac >= 1000 ? `${(maxD * frac / 1000).toFixed(1)}km` : `${Math.round(maxD * frac)}m`);
+      depthCtx.fillText(dLbl, 4, y + 3);
+    }
+
+    for (const b of bars) {
+      const sx = padL + ((b.lon - minLon) / (maxLon - minLon)) * pw;
+      const seaY = padT + (b.wd / maxD) * ph;
+      const botY = padT + (b.totD / maxD) * ph;
+      if (b.wd > 0) {
+        depthCtx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+        depthCtx.lineWidth = 1.5;
+        depthCtx.beginPath(); depthCtx.moveTo(sx, padT); depthCtx.lineTo(sx, seaY); depthCtx.stroke();
+      }
+      depthCtx.strokeStyle = b.idx === hoveredIdx ? "#FFFFFF" : b.color;
+      depthCtx.lineWidth = b.idx === hoveredIdx ? 3 : 1.6;
+      depthCtx.beginPath(); depthCtx.moveTo(sx, seaY); depthCtx.lineTo(sx, Math.max(seaY + 2, botY)); depthCtx.stroke();
+      visibleDepthBars.push({ idx: b.idx, sx, topY: seaY, botY: Math.max(seaY + 4, botY) });
+    }
+  }
+
+  depthCanvas.addEventListener("pointermove", (ev) => {
+    const rect = depthCanvas.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    let best = -1, bestD = 7;
+    for (const b of visibleDepthBars) {
+      const d = Math.abs(b.sx - x);
+      if (d < bestD) { bestD = d; best = b.idx; }
+    }
+    if (best !== hoveredIdx) { hoveredIdx = best; requestRender(); }
+  });
+  depthCanvas.addEventListener("click", () => {
+    if (hoveredIdx >= 0) openDatasetModal(hoveredIdx);
+  });
+
   function lonInRange(x0, x1, w, e) {
     if (w <= e) return x1 >= w && x0 <= e;
-    // Antimeridian wrap
     return x1 >= w || x0 <= e;
   }
 
@@ -1142,7 +1524,7 @@ details.sql-box pre{
       if (srcFilter && src !== srcFilter) continue;
 
       if (q) {
-        const hay = (it.n[i] + " " + src + " " + it.id[i]).toLowerCase();
+        const hay = (it.n[i] + " " + it.d[i] + " " + src + " " + it.id[i]).toLowerCase();
         if (!hay.includes(q)) continue;
       }
 
@@ -1169,13 +1551,9 @@ details.sql-box pre{
     }
 
     const sortBy = sortEl.value;
-    if (sortBy === "bytes") {
-      matched.sort((a, b) => it.b[b] - it.b[a]);
-    } else if (sortBy === "depth") {
-      matched.sort((a, b) => (it.z1[b] || 0) - (it.z1[a] || 0));
-    } else {
-      matched.sort((a, b) => it.n[a].localeCompare(it.n[b]));
-    }
+    if (sortBy === "bytes") matched.sort((a, b) => it.b[b] - it.b[a]);
+    else if (sortBy === "depth") matched.sort((a, b) => (it.dm[b] || 0) - (it.dm[a] || 0));
+    else matched.sort((a, b) => it.n[a].localeCompare(it.n[b]));
 
     matchedIndices = matched;
     listLimit = 80;
@@ -1185,11 +1563,9 @@ details.sql-box pre{
 
   function computeDedupStats(indices) {
     const it = catalog.items;
-    let totalBytes = 0;
-    let totalFiles = 0;
+    let totalBytes = 0, totalFiles = 0;
     const seenShared = new Set();
-    let minDepth = Infinity, maxDepth = -Infinity;
-    let maxTwt = -Infinity;
+    let minDepth = Infinity, maxDepth = -Infinity, maxTwt = -Infinity;
     for (let k = 0; k < indices.length; k++) {
       const i = indices[k];
       const src = catalog.sources[it.s[i]];
@@ -1209,11 +1585,40 @@ details.sql-box pre{
         const z0 = it.z0[i] != null ? it.z0[i] : 0;
         if (z0 < minDepth) minDepth = z0;
         if (it.z1[i] > maxDepth) maxDepth = it.z1[i];
-      } else if (u === "twt_ms" && it.z1[i] != null) {
-        if (it.z1[i] > maxTwt) maxTwt = it.z1[i];
+      } else if (u === "twt_ms" && it.z1[i] != null && it.z1[i] > maxTwt) {
+        maxTwt = it.z1[i];
       }
     }
     return { totalBytes, totalFiles, minDepth, maxDepth, maxTwt };
+  }
+
+  function overlappingTileKeys(box) {
+    if (!tileManifest || !box) return [];
+    const deg = tileManifest.tile_deg || 15;
+    const lat0 = Math.floor(box.s / deg) * deg;
+    const lat1 = Math.floor(box.n / deg) * deg;
+    const lonRanges = box.w <= box.e ? [[box.w, box.e]] : [[box.w, 180], [-180, box.e]];
+    const keys = [];
+    for (let lb = lat0; lb <= lat1; lb += deg) {
+      for (const [lw, le] of lonRanges) {
+        const x0 = Math.floor(lw / deg) * deg;
+        const x1 = Math.floor(le / deg) * deg;
+        for (let xb = x0; xb <= x1; xb += deg) {
+          const tk = `t_${lb}_${xb}`;
+          if (tileManifest.tiles[tk]) keys.push(tk);
+        }
+      }
+    }
+    return keys;
+  }
+
+  async function fetchTile(tk) {
+    if (tileCache.has(tk)) return tileCache.get(tk);
+    const resp = await fetch(`${BUCKET_URL}data/harmonized/tiles/${tk}.json`);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    tileCache.set(tk, data);
+    return data;
   }
 
   function updateSummaryAndList() {
@@ -1238,8 +1643,15 @@ details.sql-box pre{
       boxS.value = activeBox.s.toFixed(2);
       boxE.value = activeBox.e.toFixed(2);
       boxN.value = activeBox.n.toFixed(2);
+      const tks = overlappingTileKeys(activeBox);
+      const tileRows = tks.reduce((s, k) => s + (tileManifest.tiles[k] || 0), 0);
+      document.getElementById("construct-note").textContent = tks.length
+        ? `Ready: ${tks.length} spatial tile(s) overlap box (up to ${tileRows.toLocaleString()} harmonized SI rows to filter).`
+        : `Ready: will construct SI-rescaled table from ${matchedIndices.length.toLocaleString()} matched datasets.`;
     } else {
       boxW.value = ""; boxS.value = ""; boxE.value = ""; boxN.value = "";
+      document.getElementById("construct-note").textContent =
+        "Draw a box on the globe to construct a spatially filtered SI-rescaled table (lat/lon/depth, UTM, values, raw links).";
     }
 
     updateSqlPreview(activeBox);
@@ -1248,9 +1660,9 @@ details.sql-box pre{
 
   function updateSqlPreview(box) {
     const where = box
-      ? `WHERE max_lon >= ${box.w.toFixed(3)} AND min_lon <= ${box.e.toFixed(3)}\n  AND max_lat >= ${box.s.toFixed(3)} AND min_lat <= ${box.n.toFixed(3)}`
-      : `WHERE z_max IS NOT NULL`;
-    const sql = `-- Query unified catalog directly from S3 with DuckDB\nSELECT source, modality, name, lon, lat, z_min, z_max, z_unit, s3_prefix\nFROM read_parquet('${BUCKET_URL}data/index/catalog.parquet')\n${where}\nORDER BY bytes DESC\nLIMIT 50;\n\n-- Query individual wells, cores, and boreholes\nSELECT source, name, lon, lat, z_min_m, z_max_m, water_depth_m, s3_key\nFROM read_parquet('${BUCKET_URL}data/harmonized/measurements.parquet')\n${box ? `WHERE lon BETWEEN ${box.w.toFixed(3)} AND ${box.e.toFixed(3)} AND lat BETWEEN ${box.s.toFixed(3)} AND ${box.n.toFixed(3)}` : `WHERE z_max_m > 1000`}\nLIMIT 50;`;
+      ? `WHERE lon BETWEEN ${box.w.toFixed(3)} AND ${box.e.toFixed(3)}\n  AND lat BETWEEN ${box.s.toFixed(3)} AND ${box.n.toFixed(3)}`
+      : `WHERE depth_m > 500`;
+    const sql = `-- Full 1.56M-row SI-rescaled dataset (lat/lon/depth, UTM, SI values, raw links)\nSELECT source, modality, name, lat, lon, depth_m,\n       utmx, utmy, utmz, utm_zone,\n       property, value_si, unit_si, value_raw, raw_unit, scale_factor,\n       raw_file_url\nFROM read_parquet('${BUCKET_URL}data/harmonized/measurements.parquet')\n${where}\nLIMIT 100;`;
     document.getElementById("sql-preview").textContent = sql;
   }
 
@@ -1260,7 +1672,7 @@ details.sql-box pre{
     document.getElementById("list-count").textContent = `Showing ${shown.toLocaleString()} of ${matchedIndices.length.toLocaleString()} datasets`;
 
     if (matchedIndices.length === 0) {
-      itemListEl.innerHTML = `<div style="padding:1.25rem 1rem;color:var(--muted)">No datasets match the current box and filters. Widen the bounding box or clear a filter.</div>`;
+      itemListEl.innerHTML = `<div style="padding:1.1rem .95rem;color:var(--muted)">No datasets match the current box and filters. Click outside the box or widen a filter.</div>`;
       return;
     }
 
@@ -1285,6 +1697,7 @@ details.sql-box pre{
           <div class="item-name"><span class="swatch" style="background:${color};margin-right:.35rem"></span>${escapeHtml(it.n[i])}</div>
           <div class="item-size">${fmtBytes(it.b[i])}</div>
         </div>
+        <div class="item-desc">${escapeHtml(it.d[i])}</div>
         <div class="item-meta">
           <span>${escapeHtml(src)}</span>
           <span>${escapeHtml(zText)}</span>
@@ -1293,7 +1706,8 @@ details.sql-box pre{
           <span>${escapeHtml(lic)}</span>
         </div>
         <div class="item-actions">
-          <button class="mini-btn js-files" type="button">Browse S3 files</button>
+          <button class="mini-btn accent js-viz" type="button">Inspect and visualize</button>
+          <button class="mini-btn js-zoom" type="button">Center on globe</button>
           <button class="mini-btn js-copy-cli" type="button">Copy aws cli</button>
         </div>
       `;
@@ -1301,34 +1715,28 @@ details.sql-box pre{
       row.addEventListener("mouseenter", () => { hoveredIdx = i; requestRender(); });
       row.addEventListener("mouseleave", () => { if (hoveredIdx === i) { hoveredIdx = -1; requestRender(); } });
       row.addEventListener("click", (ev) => {
-        if (ev.target.closest(".js-files")) {
-          toggleFileBrowser(row, it.p[i]);
+        if (ev.target.closest(".js-copy-cli")) {
+          copyItemCli(i);
           return;
         }
-        if (ev.target.closest(".js-copy-cli")) {
-          const pref = it.p[i];
-          const isDir = pref.endsWith("/");
-          const cmd = isDir
-            ? `aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${pref}" "./${it.id[i].replace(/[^a-zA-Z0-9._-]/g, '_')}/"`
-            : `aws s3 cp --no-sign-request "s3://${BUCKET}/${pref}" .`;
-          navigator.clipboard?.writeText(cmd);
-          showToast("Copied AWS CLI command");
+        if (ev.target.closest(".js-zoom")) {
+          focusedIdx = i;
+          rotLon = it.x[i];
+          rotLat = Math.max(-85, Math.min(85, it.y[i]));
+          if (zoom < 2.6) zoom = 2.6;
+          requestRender();
+          renderItemList();
           return;
         }
         focusedIdx = i;
-        rotLon = it.x[i];
-        rotLat = Math.max(-85, Math.min(85, it.y[i]));
-        if (zoom < 2.4) zoom = 2.4;
-        requestRender();
-        renderItemList();
+        openDatasetModal(i);
       });
-
       frag.appendChild(row);
     }
 
     if (shown < matchedIndices.length) {
       const more = document.createElement("div");
-      more.style.padding = ".75rem 1rem";
+      more.style.padding = ".7rem .95rem";
       const btn = document.createElement("button");
       btn.className = "btn";
       btn.style.width = "100%";
@@ -1342,26 +1750,714 @@ details.sql-box pre{
     itemListEl.appendChild(frag);
   }
 
-  async function toggleFileBrowser(rowEl, prefix) {
-    const existing = rowEl.querySelector(".file-drawer");
-    if (existing) { existing.remove(); return; }
-    const drawer = document.createElement("div");
-    drawer.className = "file-drawer";
-    drawer.textContent = "Listing S3 objects...";
-    rowEl.appendChild(drawer);
+  function copyItemCli(i) {
+    const it = catalog.items;
+    const pref = it.p[i];
+    const cmd = pref.endsWith("/")
+      ? `aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${pref}" "./${it.id[i].replace(/[^a-zA-Z0-9._-]/g, '_')}/"`
+      : `aws s3 cp --no-sign-request "s3://${BUCKET}/${pref}" .`;
+    navigator.clipboard?.writeText(cmd);
+    showToast("Copied AWS CLI command");
+  }
 
+  // -------------------------------------------------------------------------
+  // Constructed SI-rescaled dataset builder (lat/lon/depth, UTM, SI values, raw URL)
+  // -------------------------------------------------------------------------
+  async function constructBoxedDataset(format) {
+    if (!catalog) return;
+    const box = selBox;
+    const srcFilter = sourceEl.value;
+    const zMinVal = zMinEl.value !== "" ? parseFloat(zMinEl.value) : null;
+    const zMaxVal = zMaxEl.value !== "" ? parseFloat(zMaxEl.value) : null;
+
+    const btnId = format === "csv" ? "dl-constructed-csv" : "dl-constructed-json";
+    const btn = document.getElementById(btnId);
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `Constructing...<span class="dl-sub">fetching harmonized S3 tiles</span>`;
+
+    try {
+      const outRows = [];
+      const seenIds = new Set();
+
+      if (box && tileManifest) {
+        const tks = overlappingTileKeys(box);
+        const tiles = await Promise.all(tks.map(fetchTile));
+        for (const tile of tiles) {
+          if (!tile || !tile.rows) continue;
+          for (const r of tile.rows) {
+            // [id, source, modality, name, lat, lon, depth_m, utmx, utmy, utmz, utm_zone, property, value_si, unit_si, value_raw, raw_unit, scale_factor, s3_key, license]
+            const [id, src, mod, name, lat, lon, depthM, utmx, utmy, utmz, uz, prop, vsi, usi, vraw, ru, sf, s3k, lic] = r;
+            if (!enabledMods.has(mod)) continue;
+            if (srcFilter && src !== srcFilter) continue;
+            if (!pointInBox(lon, lat, box)) continue;
+            if (zMinVal !== null && (depthM == null || depthM < zMinVal)) continue;
+            if (zMaxVal !== null && (depthM == null || depthM > zMaxVal)) continue;
+            if (seenIds.has(id)) continue;
+            seenIds.add(id);
+            outRows.push({
+              dataset_id: id, source: src, modality: mod, name,
+              lat, lon, depth_m: depthM,
+              utmx, utmy, utmz, utm_zone: uz,
+              property: prop, value_si: vsi, unit_si: usi,
+              value_raw: vraw, raw_unit: ru, scale_factor: sf,
+              raw_file_url: BUCKET_URL + s3k.split("/").map(encodeURIComponent).join("/"),
+              license: lic,
+            });
+          }
+        }
+      }
+
+      // Also include any matched catalog datasets not already represented in point tiles
+      const it = catalog.items;
+      for (const i of matchedIndices) {
+        const id = it.id[i];
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+        const lon = it.x[i], lat = it.y[i], dm = it.dm[i], wd = it.wd[i];
+        const elev = catalog.units[it.zu[i]] === "m_elev" ? it.z1[i] : null;
+        const u = lonLatToUtm(lon, lat, dm, elev, wd);
+        const key = it.pk[i] || it.p[i];
+        outRows.push({
+          dataset_id: id,
+          source: catalog.sources[it.s[i]],
+          modality: catalog.modalities[it.m[i]],
+          name: it.n[i],
+          lat, lon, depth_m: dm,
+          utmx: u.utmx, utmy: u.utmy, utmz: u.utmz, utm_zone: u.zone,
+          property: catalog.properties[it.pr[i]],
+          value_si: it.vs[i],
+          unit_si: catalog.si_units[it.su[i]],
+          value_raw: it.vr[i],
+          raw_unit: catalog.raw_units[it.ru[i]],
+          scale_factor: it.sf[i],
+          raw_file_url: BUCKET_URL + key.split("/").map(encodeURIComponent).join("/"),
+          license: catalog.licenses[it.l[i]],
+        });
+      }
+
+      if (!outRows.length) {
+        showToast("No measurements inside current selection");
+        return;
+      }
+
+      if (format === "csv") {
+        const cols = [
+          "dataset_id", "source", "modality", "name",
+          "lat", "lon", "depth_m", "utmx", "utmy", "utmz", "utm_zone",
+          "property", "value_si", "unit_si", "value_raw", "raw_unit", "scale_factor",
+          "raw_file_url", "license"
+        ];
+        const esc = v => {
+          const s = v == null ? "" : String(v);
+          return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const lines = [cols.join(",")];
+        for (const r of outRows) lines.push(cols.map(c => esc(r[c])).join(","));
+        downloadBlob("veles-osd-constructed-dataset.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
+        showToast(`Constructed CSV with ${outRows.length.toLocaleString()} SI-rescaled rows`);
+      } else {
+        const doc = {
+          generated_at: new Date().toISOString(),
+          bbox: box || null,
+          crs: "WGS84 + UTM (meters, utmz relative to sea level)",
+          unit_standardization: "All numeric measurements rescaled to SI via value_si = value_raw * scale_factor",
+          row_count: outRows.length,
+          rows: outRows,
+        };
+        downloadBlob("veles-osd-constructed-dataset.json", JSON.stringify(doc), "application/json");
+        showToast(`Constructed JSON with ${outRows.length.toLocaleString()} SI-rescaled rows`);
+      }
+    } catch (err) {
+      showToast(`Construct failed (${err.message})`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Dataset Inspector & Live S3 Data Visualizations
+  // -------------------------------------------------------------------------
+  function ibmFloat32(view, offset) {
+    const u = view.getUint32(offset, false);
+    if (u === 0) return 0;
+    const sign = (u >>> 31) ? -1 : 1;
+    const exp = ((u >>> 24) & 0x7f) - 64;
+    const frac = (u & 0x00ffffff) / 16777216.0;
+    return sign * frac * Math.pow(16, exp);
+  }
+
+  function decodeEbcdic(bytes) {
+    let out = "";
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      out += b < 256 ? EBCDIC_MAP[b] : " ";
+      if ((i + 1) % 80 === 0) out += "\n";
+    }
+    return out.trim();
+  }
+
+  function setupVizCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = vizCanvas.clientWidth || 820;
+    const h = 310;
+    vizCanvas.width = Math.floor(w * dpr);
+    vizCanvas.height = Math.floor(h * dpr);
+    vizCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vizCtx.fillStyle = "#0B1B22";
+    vizCtx.fillRect(0, 0, w, h);
+    return { w, h };
+  }
+
+  async function renderSegyLive(s3Key, titleEl, captionEl) {
+    titleEl.textContent = "Live SEG-Y seismic section (streamed directly from S3)";
+    captionEl.textContent = `Fetching first 384 KB range of ${s3Key.split("/").pop()}...`;
+    const url = BUCKET_URL + s3Key.split("/").map(encodeURIComponent).join("/");
+    const resp = await fetch(url, { headers: { Range: "bytes=0-393215" } });
+    if (!resp.ok && resp.status !== 206) throw new Error(`HTTP ${resp.status}`);
+    const buf = await resp.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const view = new DataView(buf);
+    if (bytes.length < 4000) throw new Error("File shorter than SEG-Y header");
+
+    // Detect ASCII vs EBCDIC textual header
+    const asciiCount = bytes.slice(0, 400).filter(b => b >= 32 && b <= 126).length;
+    const headerText = asciiCount > 300
+      ? new TextDecoder("latin1").decode(bytes.slice(0, 3200)).replace(/(.{80})/g, "$1\n")
+      : decodeEbcdic(bytes.slice(0, 3200));
+    document.getElementById("viz-hdr-details").style.display = "block";
+    document.getElementById("viz-hdr-pre").textContent = headerText;
+
+    // Binary header (big-endian standard, fallback little-endian if nonsensical)
+    let dtUs = view.getUint16(3216, false);
+    let ns = view.getUint16(3220, false);
+    let fmt = view.getUint16(3224, false);
+    let le = false;
+    if (ns < 10 || ns > 20000 || fmt < 1 || fmt > 8) {
+      dtUs = view.getUint16(3216, true);
+      ns = view.getUint16(3220, true);
+      fmt = view.getUint16(3224, true);
+      le = true;
+    }
+    if (ns < 10 || ns > 20000) throw new Error(`Unrecognized SEG-Y sample count (${ns})`);
+    const sampleBytes = fmt === 3 ? 2 : 4;
+    const traceBytes = 240 + ns * sampleBytes;
+    const nTraces = Math.min(180, Math.floor((bytes.length - 3600) / traceBytes));
+    if (nTraces < 4) throw new Error("Not enough traces in initial range slice");
+
+    const traces = [];
+    const vals = [];
+    for (let t = 0; t < nTraces; t++) {
+      const base = 3600 + t * traceBytes + 240;
+      const tr = new Float32Array(ns);
+      for (let s = 0; s < ns; s++) {
+        const off = base + s * sampleBytes;
+        let v = 0;
+        if (fmt === 1) v = ibmFloat32(view, off);
+        else if (fmt === 5) v = view.getFloat32(off, le);
+        else if (fmt === 2) v = view.getInt32(off, le);
+        else if (fmt === 3) v = view.getInt16(off, le);
+        if (!Number.isFinite(v)) v = 0;
+        tr[s] = v;
+        if (s % 4 === 0) vals.push(Math.abs(v));
+      }
+      traces.push(tr);
+    }
+
+    vals.sort((a, b) => a - b);
+    const clip = vals[Math.floor(vals.length * 0.96)] || 1;
+    const { w, h } = setupVizCanvas();
+    const padL = 52, padR = 16, padT = 16, padB = 28;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const cellW = pw / nTraces;
+    const stepS = Math.max(1, Math.floor(ns / ph));
+
+    // Red-white-blue variable density seismic image
+    for (let t = 0; t < nTraces; t++) {
+      const tr = traces[t];
+      const x = padL + t * cellW;
+      for (let s = 0; s < ns; s += stepS) {
+        const norm = Math.max(-1, Math.min(1, tr[s] / clip));
+        const y = padT + (s / ns) * ph;
+        const ch = Math.max(1.2, (stepS / ns) * ph + 0.5);
+        if (norm >= 0) {
+          const k = Math.round(255 * (1 - norm));
+          vizCtx.fillStyle = `rgb(235,${Math.round(90 + k * 0.6)},${Math.round(70 + k * 0.65)})`;
+        } else {
+          const k = Math.round(255 * (1 + norm));
+          vizCtx.fillStyle = `rgb(${Math.round(50 + k * 0.72)},${Math.round(135 + k * 0.45)},235)`;
+        }
+        vizCtx.fillRect(x, y, Math.max(1.2, cellW + 0.5), ch);
+      }
+    }
+
+    // Axes
+    vizCtx.strokeStyle = "#8EAAB5";
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.strokeRect(padL, padT, pw, ph);
+    const totalMs = (ns * (dtUs || 4000)) / 1000;
+    for (let f = 0; f <= 4; f++) {
+      const y = padT + (f / 4) * ph;
+      vizCtx.fillText(`${Math.round(totalMs * f / 4)} ms`, 4, y + 3);
+    }
+    vizCtx.fillText(`Trace 1 to ${nTraces} (${s3Key.split("/").pop()})`, padL, h - 8);
+    const fmtNames = { 1: "IBM float32", 2: "int32", 3: "int16", 5: "IEEE float32" };
+    captionEl.textContent = `Live SEG-Y preview: ${nTraces} traces x ${ns} samples, dt=${(dtUs / 1000).toFixed(2)} ms (${totalMs.toFixed(0)} ms TWT), format ${fmtNames[fmt] || fmt}, clipped at p96.`;
+  }
+
+  async function renderPangaeaLive(s3Key, titleEl, captionEl, controlsEl) {
+    titleEl.textContent = "Live PANGAEA depth/data profile (streamed from S3)";
+    const url = BUCKET_URL + s3Key.split("/").map(encodeURIComponent).join("/");
+    const resp = await fetch(url, { headers: { Range: "bytes=0-262143" } });
+    if (!resp.ok && resp.status !== 206) throw new Error(`HTTP ${resp.status}`);
+    const txt = await resp.text();
+    const endIdx = txt.indexOf("*/");
+    if (endIdx < 0) throw new Error("No PANGAEA header marker");
+    const hdr = txt.slice(0, endIdx + 2);
+    document.getElementById("viz-hdr-details").style.display = "block";
+    document.getElementById("viz-hdr-pre").textContent = hdr;
+
+    const dataLines = txt.slice(endIdx + 2).trim().split(/\r?\n/).filter(Boolean);
+    if (dataLines.length < 3) throw new Error("Too few data rows in preview");
+    const cols = dataLines[0].split("\t");
+    const rows = dataLines.slice(1, 600).map(l => l.split("\t").map(v => parseFloat(v)));
+
+    // Find depth/age axis column and numeric value columns
+    let yCol = cols.findIndex(c => /depth|age|elev|lat|ord/i.test(c));
+    if (yCol < 0) yCol = 0;
+    const numCols = [];
+    for (let c = 0; c < cols.length; c++) {
+      if (c === yCol) continue;
+      let valid = 0;
+      for (let r = 0; r < rows.length; r++) if (Number.isFinite(rows[r][c])) valid++;
+      if (valid >= 3) numCols.push(c);
+    }
+    if (!numCols.length) throw new Error("No numeric measurement columns found");
+
+    const drawCol = (xCol) => {
+      const pts = [];
+      for (const r of rows) {
+        if (Number.isFinite(r[yCol]) && Number.isFinite(r[xCol])) pts.push([r[xCol], r[yCol]]);
+      }
+      const { w, h } = setupVizCanvas();
+      const padL = 62, padR = 24, padT = 22, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      let xMin = Math.min(...xs), xMax = Math.max(...xs);
+      let yMin = Math.min(...ys), yMax = Math.max(...ys);
+      if (xMin === xMax) { xMin -= 1; xMax += 1; }
+      if (yMin === yMax) { yMin -= 1; yMax += 1; }
+
+      vizCtx.strokeStyle = "#26434E";
+      vizCtx.strokeRect(padL, padT, pw, ph);
+      vizCtx.strokeStyle = "#FBBF24";
+      vizCtx.lineWidth = 1.6;
+      vizCtx.beginPath();
+      pts.forEach((p, idx) => {
+        const px = padL + ((p[0] - xMin) / (xMax - xMin)) * pw;
+        const py = padT + ((p[1] - yMin) / (yMax - yMin)) * ph; // downward depth/age axis!
+        if (idx === 0) vizCtx.moveTo(px, py); else vizCtx.lineTo(px, py);
+      });
+      vizCtx.stroke();
+      vizCtx.fillStyle = "#FDE68A";
+      for (const p of pts) {
+        const px = padL + ((p[0] - xMin) / (xMax - xMin)) * pw;
+        const py = padT + ((p[1] - yMin) / (yMax - yMin)) * ph;
+        vizCtx.fillRect(px - 2, py - 2, 4, 4);
+      }
+
+      vizCtx.fillStyle = "#DCE6EA";
+      vizCtx.font = "10.5px Consolas, monospace";
+      vizCtx.fillText(`${yMin.toFixed(2)}`, 4, padT + 8);
+      vizCtx.fillText(`${yMax.toFixed(2)}`, 4, padT + ph);
+      vizCtx.fillText(cols[yCol].slice(0, 18), 4, padT + ph / 2);
+      vizCtx.fillText(`${cols[xCol]} (${xMin.toFixed(3)} to ${xMax.toFixed(3)})`, padL, h - 10);
+      captionEl.textContent = `Plotted ${pts.length} rows of "${cols[xCol]}" vs "${cols[yCol]}" (downward axis) live from ${s3Key.split("/").pop()}.`;
+    };
+
+    const sel = document.createElement("select");
+    numCols.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = String(c);
+      opt.textContent = cols[c].slice(0, 48);
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", () => drawCol(parseInt(sel.value, 10)));
+    controlsEl.innerHTML = "";
+    controlsEl.appendChild(sel);
+    drawCol(numCols[0]);
+  }
+
+  async function renderMacrostratLive(s3Key, titleEl, captionEl) {
+    titleEl.textContent = "Live Macrostrat surface geologic map (GeoJSON from S3)";
+    const url = BUCKET_URL + s3Key.split("/").map(encodeURIComponent).join("/");
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const gj = await resp.json();
+    const feats = (gj.success && gj.success.data && gj.success.data.features) || gj.features || [];
+    if (!feats.length) throw new Error("No geologic polygons in tile");
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const scanRing = ring => {
+      for (const p of ring) {
+        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      }
+    };
+    for (const f of feats) {
+      const g = f.geometry;
+      if (!g) continue;
+      if (g.type === "Polygon") g.coordinates.forEach(scanRing);
+      else if (g.type === "MultiPolygon") g.coordinates.forEach(poly => poly.forEach(scanRing));
+    }
+
+    const { w, h } = setupVizCanvas();
+    const padL = 16, padR = 200, padT = 16, padB = 24;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const sx = x => padL + ((x - minX) / (maxX - minX || 1)) * pw;
+    const sy = y => padT + ((maxY - y) / (maxY - minY || 1)) * ph;
+
+    const legend = new Map();
+    for (const f of feats) {
+      const p = f.properties || {};
+      const col = p.color || "#9CA3AF";
+      const nm = p.name || p.lith || p.strat_name || "Geologic unit";
+      if (!legend.has(nm) && legend.size < 10) legend.set(nm, col);
+      const drawPoly = rings => {
+        vizCtx.beginPath();
+        for (const ring of rings) {
+          ring.forEach((pt, idx) => {
+            if (idx === 0) vizCtx.moveTo(sx(pt[0]), sy(pt[1]));
+            else vizCtx.lineTo(sx(pt[0]), sy(pt[1]));
+          });
+          vizCtx.closePath();
+        }
+        vizCtx.fillStyle = col;
+        vizCtx.globalAlpha = 0.82;
+        vizCtx.fill();
+        vizCtx.globalAlpha = 1;
+        vizCtx.strokeStyle = "rgba(9,21,27,0.45)";
+        vizCtx.lineWidth = 0.6;
+        vizCtx.stroke();
+      };
+      if (f.geometry?.type === "Polygon") drawPoly(f.geometry.coordinates);
+      else if (f.geometry?.type === "MultiPolygon") f.geometry.coordinates.forEach(drawPoly);
+    }
+
+    vizCtx.font = "10.5px Consolas, monospace";
+    let ly = 24;
+    for (const [nm, col] of legend.entries()) {
+      vizCtx.fillStyle = col;
+      vizCtx.fillRect(w - padR + 12, ly - 9, 10, 10);
+      vizCtx.fillStyle = "#DCE6EA";
+      vizCtx.fillText(nm.slice(0, 24), w - padR + 28, ly);
+      ly += 18;
+    }
+    vizCtx.fillStyle = "#9BB6C1";
+    vizCtx.fillText(`${minX.toFixed(2)} to ${maxX.toFixed(2)} E, ${minY.toFixed(2)} to ${maxY.toFixed(2)} N`, padL, h - 8);
+    captionEl.textContent = `Rendered ${feats.length} mapped bedrock geologic polygons live from ${s3Key.split("/").pop()}.`;
+  }
+
+  async function renderNwisLive(s3Key, titleEl, captionEl) {
+    titleEl.textContent = "Live USGS NWIS groundwater elevation distribution (SI meters, converted from ft)";
+    const url = BUCKET_URL + s3Key.split("/").map(encodeURIComponent).join("/");
+    const resp = await fetch(url, { headers: { Range: "bytes=0-262143" } });
+    if (!resp.ok && resp.status !== 206) throw new Error(`HTTP ${resp.status}`);
+    const lines = (await resp.text()).split(/\r?\n/).filter(l => l && !l.startsWith("#"));
+    const hdr = lines[0].split("\t");
+    const latI = hdr.indexOf("dec_lat_va"), lonI = hdr.indexOf("dec_long_va"), altI = hdr.indexOf("alt_va");
+    const elevs = [], pts = [];
+    for (let k = 2; k < lines.length; k++) {
+      const p = lines[k].split("\t");
+      const lat = parseFloat(p[latI]), lon = parseFloat(p[lonI]), altFt = parseFloat(p[altI]);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) pts.push([lon, lat, Number.isFinite(altFt) ? altFt * 0.3048 : null]);
+      if (Number.isFinite(altFt) && altFt > -500 && altFt < 20000) elevs.push(altFt * 0.3048);
+    }
+    if (elevs.length < 5) throw new Error("Too few elevation values in sample");
+
+    const { w, h } = setupVizCanvas();
+    const minE = Math.min(...elevs), maxE = Math.max(...elevs);
+    const bins = 24, counts = new Array(bins).fill(0);
+    for (const e of elevs) counts[Math.min(bins - 1, Math.floor(((e - minE) / (maxE - minE || 1)) * bins))]++;
+    const maxC = Math.max(...counts);
+
+    const padL = 48, padT = 20, padB = 30;
+    const hw = w * 0.54 - padL, ph = h - padT - padB;
+    vizCtx.fillStyle = "#60A5FA";
+    for (let b = 0; b < bins; b++) {
+      const bh = (counts[b] / maxC) * ph;
+      vizCtx.fillRect(padL + (b / bins) * hw, padT + ph - bh, Math.max(2, hw / bins - 2), bh);
+    }
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.fillText(`Elevation histogram: ${minE.toFixed(0)} m to ${maxE.toFixed(0)} m (SI)`, padL, h - 10);
+
+    // Right side: local spatial scatter of sampled groundwater sites
+    const sx0 = w * 0.6, sw = w * 0.37;
+    const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+    const mnX = Math.min(...lons), mxX = Math.max(...lons), mnY = Math.min(...lats), mxY = Math.max(...lats);
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(sx0, padT, sw, ph);
+    vizCtx.fillStyle = "#93C5FD";
+    for (const [lon, lat] of pts) {
+      const px = sx0 + ((lon - mnX) / (mxX - mnX || 1)) * sw;
+      const py = padT + ((mxY - lat) / (mxY - mnY || 1)) * ph;
+      vizCtx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4);
+    }
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.fillText(`Sampled site map (${pts.length} sites)`, sx0, h - 10);
+    captionEl.textContent = `Streamed ${pts.length} groundwater sites from ${s3Key.split("/").pop()}; altitudes converted from ft to SI meters (scale 0.3048).`;
+  }
+
+  async function renderHarmonizedBoreholesLive(idx, titleEl, captionEl) {
+    const it = catalog.items;
+    const src = catalog.sources[it.s[idx]];
+    const box = { w: it.x0[idx] - 0.15, s: it.y0[idx] - 0.15, e: it.x1[idx] + 0.15, n: it.y1[idx] + 0.15 };
+    const tks = overlappingTileKeys(box);
+    const tiles = await Promise.all(tks.map(fetchTile));
+    const rows = [];
+    for (const tile of tiles) {
+      if (!tile || !tile.rows) continue;
+      for (const r of tile.rows) {
+        if (r[1] !== src) continue;
+        if (r[5] >= box.w && r[5] <= box.e && r[4] >= box.s && r[4] <= box.n) rows.push(r);
+      }
+    }
+    if (rows.length < 2) throw new Error("No local harmonized rows");
+
+    titleEl.textContent = `Live borehole and depth profile (${rows.length.toLocaleString()} records in area, SI meters)`;
+    const { w, h } = setupVizCanvas();
+    const padL = 52, padT = 22, padB = 30;
+    const cw = w * 0.54 - padL, ph = h - padT - padB;
+
+    // Sort deepest first and plot vertical borehole sticks
+    const withD = rows.filter(r => r[6] != null && r[6] > 0).sort((a, b) => b[6] - a[6]);
+    const show = (withD.length ? withD : rows).slice(0, 80);
+    const maxD = Math.max(100, ...show.map(r => r[6] || 0));
+
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(padL, padT, cw, ph);
+    const col = (MODALITY_META[catalog.modalities[it.m[idx]]] || { color: "#34D399" }).color;
+    show.forEach((r, k) => {
+      const x = padL + ((k + 0.5) / show.length) * cw;
+      const bh = ((r[6] || 0) / maxD) * ph;
+      vizCtx.strokeStyle = col;
+      vizCtx.lineWidth = Math.max(1.5, cw / show.length - 1);
+      vizCtx.beginPath(); vizCtx.moveTo(x, padT); vizCtx.lineTo(x, padT + bh); vizCtx.stroke();
+    });
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.fillText("0 m", 6, padT + 8);
+    vizCtx.fillText(`${Math.round(maxD).toLocaleString()} m`, 4, padT + ph);
+    vizCtx.fillText(`Top ${show.length} boreholes by depth (SI m)`, padL, h - 10);
+
+    // Right side: UTM scatter plot of wells/holes colored by depth
+    const sx0 = w * 0.6, sw = w * 0.37;
+    const uxs = rows.map(r => r[7]), uys = rows.map(r => r[8]);
+    const mnX = Math.min(...uxs), mxX = Math.max(...uxs), mnY = Math.min(...uys), mxY = Math.max(...uys);
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(sx0, padT, sw, ph);
+    for (const r of rows.slice(0, 2000)) {
+      const px = sx0 + ((r[7] - mnX) / (mxX - mnX || 1)) * sw;
+      const py = padT + ((mxY - r[8]) / (mxY - mnY || 1)) * ph;
+      const frac = Math.min(1, (r[6] || 0) / maxD);
+      vizCtx.fillStyle = `hsl(${165 - frac * 120}, 80%, 60%)`;
+      vizCtx.fillRect(px - 1.8, py - 1.8, 3.6, 3.6);
+    }
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.fillText(`UTM Zone ${rows[0][10]} map (${rows.length.toLocaleString()} wells)`, sx0, h - 10);
+    captionEl.textContent = `Constructed live from harmonized S3 tiles: ${rows.length.toLocaleString()} records, max depth ${Math.round(maxD).toLocaleString()} m (all units converted to SI).`;
+  }
+
+  async function renderSocatLive(s3Key, titleEl, captionEl) {
+    titleEl.textContent = "Live SOCAT surface ocean fCO2 vs latitude (streamed from S3)";
+    const url = BUCKET_URL + s3Key.split("/").map(encodeURIComponent).join("/");
+    const resp = await fetch(url, { headers: { Range: "bytes=0-262143" } });
+    if (!resp.ok && resp.status !== 206) throw new Error(`HTTP ${resp.status}`);
+    const lines = (await resp.text()).split(/\r?\n/);
+    const hdrIdx = lines.findIndex(l => l.startsWith("Expocode\t"));
+    if (hdrIdx < 0) throw new Error("SOCAT header not found in range slice");
+    const cols = lines[hdrIdx].split("\t");
+    const latI = cols.findIndex(c => /latitude/i.test(c));
+    const fco2I = cols.findIndex(c => /fco2rec/i.test(c));
+    const sstI = cols.findIndex(c => /^sst/i.test(c));
+    const pts = [];
+    for (let k = hdrIdx + 1; k < lines.length && pts.length < 1500; k++) {
+      const p = lines[k].split("\t");
+      const lat = parseFloat(p[latI]), fco2 = parseFloat(p[fco2I]), sst = parseFloat(p[sstI]);
+      if (Number.isFinite(lat) && Number.isFinite(fco2) && fco2 > 50 && fco2 < 1500) pts.push([lat, fco2, Number.isFinite(sst) ? sst : null]);
+    }
+    if (pts.length < 5) throw new Error("Too few valid fCO2 rows in slice");
+
+    const { w, h } = setupVizCanvas();
+    const padL = 56, padR = 20, padT = 20, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const lats = pts.map(p => p[0]), co2s = pts.map(p => p[1]);
+    let xMin = Math.min(...lats), xMax = Math.max(...lats);
+    let yMin = Math.min(...co2s), yMax = Math.max(...co2s);
+    if (xMin === xMax) { xMin -= 1; xMax += 1; }
+    if (yMin === yMax) { yMin -= 10; yMax += 10; }
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(padL, padT, pw, ph);
+    vizCtx.fillStyle = "#38BDF8";
+    for (const [lat, fco2] of pts) {
+      const px = padL + ((lat - xMin) / (xMax - xMin)) * pw;
+      const py = padT + ((yMax - fco2) / (yMax - yMin)) * ph;
+      vizCtx.fillRect(px - 1.5, py - 1.5, 3, 3);
+    }
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.fillText(`${yMax.toFixed(0)} uatm`, 4, padT + 8);
+    vizCtx.fillText(`${yMin.toFixed(0)} uatm`, 4, padT + ph);
+    vizCtx.fillText(`Latitude ${xMin.toFixed(1)} to ${xMax.toFixed(1)} deg (${pts.length} underway obs)`, padL, h - 10);
+    captionEl.textContent = `Streamed ${pts.length} surface-ocean fCO2 measurements (uatm) from ${s3Key.split("/").pop()}.`;
+  }
+
+  function renderCrustalSchematic(idx, titleEl, captionEl) {
+    const it = catalog.items;
+    const mod = catalog.modalities[it.m[idx]];
+    const color = (MODALITY_META[mod] || { color: "#2DD4BF" }).color;
+    const dm = it.dm[idx] || 0;
+    const wd = it.wd[idx] || 0;
+
+    titleEl.textContent = "Subsurface vertical extent and geographic footprint";
+    const { w, h } = setupVizCanvas();
+    const padL = 70, padT = 22, padB = 30;
+    const cw = w * 0.45 - padL, ph = h - padT - padB;
+
+    // Crustal reference depth scale
+    const maxScale = Math.max(1000, (wd + dm) * 1.25);
+    const layers = [
+      { y: 0, lbl: "Surface / Sea level" },
+      { y: 100, lbl: "Shallow soil & aquifer (100 m)" },
+      { y: 1000, lbl: "Upper basin (1 km)" },
+      { y: 5000, lbl: "Deep sedimentary basin (5 km)" },
+      { y: 15000, lbl: "Mid crust (15 km)" },
+    ];
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(padL, padT, cw, ph);
+    vizCtx.font = "10px Consolas, monospace";
+    for (const ly of layers) {
+      if (ly.y > maxScale) continue;
+      const py = padT + (ly.y / maxScale) * ph;
+      vizCtx.strokeStyle = "rgba(78, 120, 135, 0.3)";
+      vizCtx.beginPath(); vizCtx.moveTo(padL, py); vizCtx.lineTo(padL + cw, py); vizCtx.stroke();
+      vizCtx.fillStyle = "#8EAAB5";
+      vizCtx.fillText(ly.lbl, padL + 6, Math.min(padT + ph - 4, py + 11));
+    }
+
+    // Draw water column + dataset investigation window
+    const barX = padL + cw * 0.72, barW = cw * 0.2;
+    const seaY = padT + (wd / maxScale) * ph;
+    const botY = padT + (Math.min(maxScale, wd + Math.max(dm, maxScale * 0.04)) / maxScale) * ph;
+    if (wd > 0) {
+      vizCtx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      vizCtx.fillRect(barX, padT, barW, seaY - padT);
+    }
+    vizCtx.fillStyle = color;
+    vizCtx.fillRect(barX, seaY, barW, Math.max(6, botY - seaY));
+
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.fillText("0 m", 8, padT + 8);
+    vizCtx.fillText(`${Math.round(maxScale).toLocaleString()} m`, 8, padT + ph);
+    vizCtx.fillText(`Vertical coverage: ${fmtZ(it.z0[idx], it.z1[idx], catalog.units[it.zu[idx]])}`, padL, h - 10);
+
+    // Right side: geographic bounding box inset
+    const mx0 = w * 0.52, mw = w * 0.44;
+    const x0 = it.x0[idx], y0 = it.y0[idx], x1 = it.x1[idx], y1 = it.y1[idx];
+    const spanX = Math.max(4, (x1 - x0) * 3.5), spanY = Math.max(3, (y1 - y0) * 3.5);
+    const vMinX = it.x[idx] - spanX / 2, vMaxX = it.x[idx] + spanX / 2;
+    const vMinY = it.y[idx] - spanY / 2, vMaxY = it.y[idx] + spanY / 2;
+    const px = x => mx0 + ((x - vMinX) / (vMaxX - vMinX)) * mw;
+    const py = y => padT + ((vMaxY - y) / (vMaxY - vMinY)) * ph;
+
+    vizCtx.strokeStyle = "#26434E";
+    vizCtx.strokeRect(mx0, padT, mw, ph);
+    vizCtx.fillStyle = "rgba(45, 212, 191, 0.25)";
+    vizCtx.strokeStyle = color;
+    vizCtx.lineWidth = 2;
+    const rx = px(x0), ry = py(y1), rw = Math.max(8, px(x1) - px(x0)), rh = Math.max(8, py(y0) - py(y1));
+    vizCtx.fillRect(rx, ry, rw, rh);
+    vizCtx.strokeRect(rx, ry, rw, rh);
+    vizCtx.fillStyle = "#DCE6EA";
+    vizCtx.fillText(`Bounds [${x0.toFixed(2)}, ${y0.toFixed(2)}] to [${x1.toFixed(2)}, ${y1.toFixed(2)}]`, mx0, h - 10);
+    captionEl.textContent = `Vertical scale and spatial footprint for ${it.n[idx]}. Browse raw S3 files below to download full binary archives.`;
+  }
+
+  async function openDatasetModal(idx) {
+    modalIdx = idx;
+    const it = catalog.items;
+    const src = catalog.sources[it.s[idx]];
+    const mod = catalog.modalities[it.m[idx]];
+    const unit = catalog.units[it.zu[idx]];
+    const lic = catalog.licenses[it.l[idx]];
+    const elev = unit === "m_elev" ? it.z1[idx] : null;
+    const utm = lonLatToUtm(it.x[idx], it.y[idx], it.dm[idx], elev, it.wd[idx]);
+
+    document.getElementById("modal-title").textContent = it.n[idx];
+    document.getElementById("modal-subtitle").textContent = `${src} | ${MODALITY_META[mod]?.label || mod} | ${lic} | ${fmtBytes(it.b[idx])}`;
+    document.getElementById("modal-desc").textContent = it.d[idx];
+
+    const kv = [
+      ["WGS84 location", `${it.y[idx].toFixed(4)} N, ${it.x[idx].toFixed(4)} E`],
+      [`UTM (Zone ${utm.zone})`, `X ${Math.round(utm.utmx).toLocaleString()} m, Y ${Math.round(utm.utmy).toLocaleString()} m${utm.utmz != null ? `, Z ${Math.round(utm.utmz).toLocaleString()} m` : ""}`],
+      ["Vertical extent", fmtZ(it.z0[idx], it.z1[idx], unit) + (it.wd[idx] != null ? ` (water ${Math.round(it.wd[idx])} m)` : "")],
+      ["SI standardized value", it.vs[idx] != null ? `${it.vs[idx]} ${catalog.si_units[it.su[idx]]} (${catalog.properties[it.pr[idx]]}, raw ${it.vr[idx]} ${catalog.raw_units[it.ru[idx]]})` : "See raw files"],
+      ["Files and size", `${it.fc[idx].toLocaleString()} files, ${fmtBytes(it.b[idx])}`],
+      ["S3 location", `s3://${BUCKET}/${it.p[idx]}`],
+    ];
+    document.getElementById("modal-kv").innerHTML = kv.map(([k, v]) =>
+      `<div class="kv-box"><div class="kv-k">${escapeHtml(k)}</div><div class="kv-v">${escapeHtml(v)}</div></div>`
+    ).join("");
+
+    const vizTitle = document.getElementById("viz-title");
+    const vizCap = document.getElementById("viz-caption");
+    const vizCtrls = document.getElementById("viz-controls");
+    vizCtrls.innerHTML = "";
+    document.getElementById("viz-hdr-details").style.display = "none";
+    setupVizCanvas();
+    vizCap.textContent = "Streaming live preview from Amazon S3...";
+    modalBackdrop.classList.add("open");
+
+    // Populate live S3 file list in parallel
+    loadModalFiles(it.p[idx]);
+
+    // Choose best live visualization for this dataset
+    const pkey = it.pk[idx] || "";
+    try {
+      if (pkey.toLowerCase().endsWith(".sgy") || pkey.toLowerCase().endsWith(".segy")) {
+        await renderSegyLive(pkey, vizTitle, vizCap);
+      } else if (pkey.toLowerCase().endsWith(".tab")) {
+        await renderPangaeaLive(pkey, vizTitle, vizCap, vizCtrls);
+      } else if (pkey.toLowerCase().endsWith(".geojson")) {
+        await renderMacrostratLive(pkey, vizTitle, vizCap);
+      } else if (pkey.toLowerCase().endsWith(".rdb")) {
+        await renderNwisLive(pkey, vizTitle, vizCap);
+      } else if (pkey.toLowerCase().endsWith(".tsv") && src === "socat") {
+        await renderSocatLive(pkey, vizTitle, vizCap);
+      } else if (["boem", "boem-frs", "kgs-las", "iodp-zenodo", "ldeo-logdb"].includes(src)) {
+        await renderHarmonizedBoreholesLive(idx, vizTitle, vizCap);
+      } else {
+        renderCrustalSchematic(idx, vizTitle, vizCap);
+      }
+    } catch (err) {
+      renderCrustalSchematic(idx, vizTitle, vizCap);
+      vizCap.textContent += ` (Direct raw preview unavailable: ${err.message})`;
+    }
+  }
+
+  async function loadModalFiles(prefix) {
+    const host = document.getElementById("modal-files");
+    host.textContent = "Listing S3 objects...";
     try {
       const url = `${BUCKET_URL}?list-type=2&max-keys=50&prefix=${encodeURIComponent(prefix)}`;
       const resp = await fetch(url);
-      const text = await resp.text();
-      const doc = new DOMParser().parseFromString(text, "application/xml");
+      const doc = new DOMParser().parseFromString(await resp.text(), "application/xml");
       const objs = Array.from(doc.getElementsByTagName("Contents"));
-      if (!objs.length) {
-        drawer.textContent = "No objects returned for this prefix.";
-        return;
-      }
-      const truncated = doc.getElementsByTagName("IsTruncated")[0]?.textContent === "true";
-      drawer.innerHTML = "";
+      if (!objs.length) { host.textContent = "No objects listed under this prefix."; return; }
+      host.innerHTML = "";
       for (const obj of objs) {
         const key = obj.getElementsByTagName("Key")[0].textContent;
         const size = parseInt(obj.getElementsByTagName("Size")[0].textContent, 10);
@@ -1370,82 +2466,59 @@ details.sql-box pre{
         line.className = "file-line";
         const a = document.createElement("a");
         a.href = BUCKET_URL + key.split("/").map(encodeURIComponent).join("/");
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.download = fname;
-        a.textContent = fname;
+        a.target = "_blank"; a.rel = "noopener"; a.download = fname; a.textContent = fname;
         const sp = document.createElement("span");
-        sp.className = "muted";
-        sp.style.whiteSpace = "nowrap";
-        sp.textContent = fmtBytes(size);
+        sp.className = "muted"; sp.style.whiteSpace = "nowrap"; sp.textContent = fmtBytes(size);
         line.append(a, sp);
-        drawer.appendChild(line);
-      }
-      if (truncated) {
-        const note = document.createElement("div");
-        note.className = "muted";
-        note.style.paddingTop = ".3rem";
-        note.textContent = "Showing first 50 files. Use the AWS CLI or Python script to download all files.";
-        drawer.appendChild(note);
+        host.appendChild(line);
       }
     } catch (err) {
-      drawer.textContent = `Could not list files (${err.message}).`;
+      host.textContent = `Could not list files (${err.message}).`;
     }
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function closeModal() {
+    modalBackdrop.classList.remove("open");
+    modalIdx = -1;
   }
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (ev) => { if (ev.target === modalBackdrop) closeModal(); });
+  document.getElementById("modal-copy-cli").addEventListener("click", () => { if (modalIdx >= 0) copyItemCli(modalIdx); });
+  document.getElementById("modal-dl-row").addEventListener("click", () => {
+    if (modalIdx < 0) return;
+    const it = catalog.items, i = modalIdx;
+    const elev = catalog.units[it.zu[i]] === "m_elev" ? it.z1[i] : null;
+    const u = lonLatToUtm(it.x[i], it.y[i], it.dm[i], elev, it.wd[i]);
+    const key = it.pk[i] || it.p[i];
+    const hdr = "dataset_id,source,modality,name,lat,lon,depth_m,utmx,utmy,utmz,utm_zone,property,value_si,unit_si,value_raw,raw_unit,scale_factor,raw_file_url,license\n";
+    const row = [
+      it.id[i], catalog.sources[it.s[i]], catalog.modalities[it.m[i]], it.n[i],
+      it.y[i], it.x[i], it.dm[i], u.utmx, u.utmy, u.utmz, u.zone,
+      catalog.properties[it.pr[i]], it.vs[i], catalog.si_units[it.su[i]],
+      it.vr[i], catalog.raw_units[it.ru[i]], it.sf[i],
+      BUCKET_URL + key.split("/").map(encodeURIComponent).join("/"),
+      catalog.licenses[it.l[i]]
+    ].map(v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(",") + "\n";
+    downloadBlob(`${it.id[i].replace(/[^a-zA-Z0-9._-]/g, "_")}.csv`, hdr + row, "text/csv;charset=utf-8");
+  });
 
   function downloadBlob(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function uniquePrefixes(indices) {
-    const it = catalog.items;
-    const seen = new Set();
-    const out = [];
-    for (const i of indices) {
-      const p = it.p[i];
-      if (!seen.has(p)) {
-        seen.add(p);
-        out.push(p);
-      }
-    }
+    const it = catalog.items, seen = new Set(), out = [];
+    for (const i of indices) { const p = it.p[i]; if (!seen.has(p)) { seen.add(p); out.push(p); } }
     return out;
   }
 
-  // Download handlers
-  document.getElementById("dl-csv").addEventListener("click", () => {
-    if (!matchedIndices.length) return showToast("No datasets selected");
-    const it = catalog.items;
-    const cols = ["item_id","source","modality","name","lon","lat","min_lon","min_lat","max_lon","max_lat","z_min","z_max","z_unit","water_depth_m","file_count","bytes","license","s3_prefix","https_url"];
-    const lines = [cols.join(",")];
-    const esc = v => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    for (const i of matchedIndices) {
-      const pref = it.p[i];
-      const url = BUCKET_URL + pref;
-      lines.push([
-        it.id[i], catalog.sources[it.s[i]], catalog.modalities[it.m[i]], it.n[i],
-        it.x[i], it.y[i], it.x0[i], it.y0[i], it.x1[i], it.y1[i],
-        it.z0[i], it.z1[i], catalog.units[it.zu[i]], it.wd[i],
-        it.fc[i], it.b[i], catalog.licenses[it.l[i]], pref, url
-      ].map(esc).join(","));
-    }
-    downloadBlob("veles-osd-selection.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
-    showToast(`Exported ${matchedIndices.length.toLocaleString()} rows to CSV`);
-  });
+  document.getElementById("dl-constructed-csv").addEventListener("click", () => constructBoxedDataset("csv"));
+  document.getElementById("dl-constructed-json").addEventListener("click", () => constructBoxedDataset("json"));
 
   document.getElementById("dl-geojson").addEventListener("click", () => {
     if (!matchedIndices.length) return showToast("No datasets selected");
@@ -1456,23 +2529,15 @@ details.sql-box pre{
         ? { type: "Point", coordinates: [it.x[i], it.y[i]] }
         : { type: "Polygon", coordinates: [[[it.x0[i], it.y0[i]], [it.x1[i], it.y0[i]], [it.x1[i], it.y1[i]], [it.x0[i], it.y1[i]], [it.x0[i], it.y0[i]]]] },
       properties: {
-        item_id: it.id[i],
-        source: catalog.sources[it.s[i]],
-        modality: catalog.modalities[it.m[i]],
-        name: it.n[i],
-        z_min: it.z0[i],
-        z_max: it.z1[i],
-        z_unit: catalog.units[it.zu[i]],
-        water_depth_m: it.wd[i],
-        file_count: it.fc[i],
-        bytes: it.b[i],
-        license: catalog.licenses[it.l[i]],
-        s3_prefix: it.p[i],
+        item_id: it.id[i], source: catalog.sources[it.s[i]], modality: catalog.modalities[it.m[i]],
+        name: it.n[i], description: it.d[i], depth_m_est: it.dm[i],
+        z_min: it.z0[i], z_max: it.z1[i], z_unit: catalog.units[it.zu[i]],
+        water_depth_m: it.wd[i], bytes: it.b[i], license: catalog.licenses[it.l[i]],
+        raw_file_url: BUCKET_URL + (it.pk[i] || it.p[i]),
       },
     }));
-    const fc = { type: "FeatureCollection", features };
-    downloadBlob("veles-osd-selection.geojson", JSON.stringify(fc), "application/geo+json");
-    showToast(`Exported ${features.length.toLocaleString()} features to GeoJSON`);
+    downloadBlob("veles-osd-selection.geojson", JSON.stringify({ type: "FeatureCollection", features }), "application/geo+json");
+    showToast(`Exported ${features.length.toLocaleString()} GeoJSON features`);
   });
 
   document.getElementById("dl-sh").addEventListener("click", () => {
@@ -1480,76 +2545,23 @@ details.sql-box pre{
     const prefs = uniquePrefixes(matchedIndices);
     const st = computeDedupStats(matchedIndices);
     const lines = [
-      "#!/usr/bin/env bash",
-      "set -euo pipefail",
-      `# Veles Research Open Subsurface Data download script`,
-      `# Selection: ${matchedIndices.length} datasets, ${prefs.length} unique S3 paths, est ${fmtBytes(st.totalBytes)}`,
-      `# Requires AWS CLI (no AWS account or credentials needed)`,
-      `OUT_DIR="\${1:-./veles-osd-download}"`,
-      `mkdir -p "$OUT_DIR"`,
-      "",
+      "#!/usr/bin/env bash", "set -euo pipefail",
+      `# Veles Research Open Subsurface Data raw file download (${matchedIndices.length} datasets, est ${fmtBytes(st.totalBytes)})`,
+      `OUT_DIR="\${1:-./veles-osd-download}"`, `mkdir -p "$OUT_DIR"`, "",
     ];
     for (const p of prefs) {
-      if (p.endsWith("/")) {
-        lines.push(`aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`);
-      } else {
-        lines.push(`mkdir -p "$(dirname "$OUT_DIR/${p}")" && aws s3 cp --no-sign-request "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`);
-      }
+      lines.push(p.endsWith("/")
+        ? `aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`
+        : `mkdir -p "$(dirname "$OUT_DIR/${p}")" && aws s3 cp --no-sign-request "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`);
     }
     downloadBlob("download_veles_osd.sh", lines.join("\n") + "\n", "text/x-shellscript");
-    showToast(`Downloaded shell script for ${prefs.length} S3 paths`);
+    showToast(`Downloaded AWS CLI script for ${prefs.length} S3 paths`);
   });
 
   document.getElementById("dl-py").addEventListener("click", () => {
     if (!matchedIndices.length) return showToast("No datasets selected");
     const prefs = uniquePrefixes(matchedIndices);
-    const st = computeDedupStats(matchedIndices);
-    const script = `#!/usr/bin/env python3
-"""Download selected Veles Research Open Subsurface Data files anonymously from S3.
-Selection: ${matchedIndices.length} datasets, ${prefs.length} S3 paths, est ${fmtBytes(st.totalBytes)}.
-Uses only the Python standard library (no AWS CLI or credentials required).
-"""
-import pathlib, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-
-BUCKET_URL = "${BUCKET_URL}"
-NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
-PREFIXES = ${JSON.stringify(prefs, null, 2)}
-
-def list_keys(prefix):
-    if not prefix.endswith("/"):
-        yield prefix
-        return
-    token = None
-    while True:
-        q = {"list-type": "2", "prefix": prefix}
-        if token:
-            q["continuation-token"] = token
-        url = BUCKET_URL + "?" + urllib.parse.urlencode(q)
-        with urllib.request.urlopen(url, timeout=30) as r:
-            xml = ET.fromstring(r.read())
-        for obj in xml.findall("s3:Contents", NS):
-            yield obj.find("s3:Key", NS).text
-        trunc = xml.find("s3:IsTruncated", NS)
-        if trunc is not None and trunc.text == "true":
-            token = xml.find("s3:NextContinuationToken", NS).text
-        else:
-            break
-
-def main():
-    out_dir = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "veles-osd-download")
-    for pref in PREFIXES:
-        for key in list_keys(pref):
-            dest = out_dir / key
-            if dest.exists():
-                continue
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            url = BUCKET_URL + urllib.parse.quote(key, safe="/:=;,-_.~()[]+")
-            print("GET", key)
-            urllib.request.urlretrieve(url, dest)
-
-if __name__ == "__main__":
-    main()
-`;
+    const script = `#!/usr/bin/env python3\nimport pathlib, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET\nBUCKET_URL = "${BUCKET_URL}"\nNS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}\nPREFIXES = ${JSON.stringify(prefs, null, 2)}\ndef list_keys(p):\n    if not p.endswith("/"):\n        yield p; return\n    tok = None\n    while True:\n        q = {"list-type": "2", "prefix": p}\n        if tok: q["continuation-token"] = tok\n        with urllib.request.urlopen(BUCKET_URL + "?" + urllib.parse.urlencode(q), timeout=30) as r:\n            xml = ET.fromstring(r.read())\n        for obj in xml.findall("s3:Contents", NS): yield obj.find("s3:Key", NS).text\n        tr = xml.find("s3:IsTruncated", NS)\n        if tr is not None and tr.text == "true": tok = xml.find("s3:NextContinuationToken", NS).text\n        else: break\nout = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "veles-osd-download")\nfor pref in PREFIXES:\n    for key in list_keys(pref):\n        dest = out / key\n        if dest.exists(): continue\n        dest.parent.mkdir(parents=True, exist_ok=True)\n        urllib.request.urlretrieve(BUCKET_URL + urllib.parse.quote(key, safe="/:=;,-_.~()[]+"), dest)\n        print("GET", key)\n`;
     downloadBlob("download_veles_osd.py", script, "text/x-python");
     showToast(`Downloaded Python fetcher for ${prefs.length} S3 paths`);
   });
@@ -1559,7 +2571,15 @@ if __name__ == "__main__":
     showToast("Copied DuckDB query");
   });
 
-  // Mode toggle & presets
+  // Controls & mode handlers
+  function clearSelectionBox() {
+    if (!selBox && !dragBox) return;
+    selBox = null;
+    dragBox = null;
+    applyFilters();
+    showToast("Cleared selection box");
+  }
+
   function setMode(m) {
     mode = m;
     document.getElementById("mode-rotate").classList.toggle("active", m === "rotate");
@@ -1568,11 +2588,21 @@ if __name__ == "__main__":
   }
   document.getElementById("mode-rotate").addEventListener("click", () => setMode("rotate"));
   document.getElementById("mode-box").addEventListener("click", () => setMode("box"));
+  document.getElementById("btn-clear-box").addEventListener("click", clearSelectionBox);
+  document.getElementById("box-banner-clear").addEventListener("click", clearSelectionBox);
+  document.getElementById("box-banner-jump").addEventListener("click", () => {
+    if (!selBox) return;
+    rotLon = (selBox.w + selBox.e) / 2;
+    rotLat = (selBox.s + selBox.n) / 2;
+    requestRender();
+  });
 
-  document.getElementById("btn-clear-box").addEventListener("click", () => {
-    selBox = null;
-    dragBox = null;
-    applyFilters();
+  const depthBtn = document.getElementById("btn-depth-toggle");
+  depthBtn.addEventListener("click", () => {
+    depthPref = depthPref === "auto" ? "on" : depthPref === "on" ? "off" : "auto";
+    depthBtn.textContent = depthPref === "auto" ? "Depth view (auto)" : depthPref === "on" ? "Depth view (on)" : "Depth view (off)";
+    depthBtn.classList.toggle("active-toggle", depthPref === "on");
+    requestRender();
   });
 
   document.getElementById("btn-reset-view").addEventListener("click", () => {
@@ -1582,9 +2612,8 @@ if __name__ == "__main__":
 
   document.getElementById("btn-apply-box").addEventListener("click", () => {
     const w = parseFloat(boxW.value), s = parseFloat(boxS.value), e = parseFloat(boxE.value), n = parseFloat(boxN.value);
-    if ([w, s, e, n].some(Number.isNaN)) {
-      selBox = null;
-    } else {
+    if ([w, s, e, n].some(Number.isNaN)) selBox = null;
+    else {
       selBox = {
         w: Math.max(-180, Math.min(180, Math.min(w, e))),
         e: Math.max(-180, Math.min(180, Math.max(w, e))),
@@ -1613,30 +2642,30 @@ if __name__ == "__main__":
     el.addEventListener("change", applyFilters);
   });
 
-  // Pointer interactions (rotate, shift+drag / box-mode drag, hover hit-test)
-  let ptrDown = false;
-  let ptrMode = "rotate";
-  let downX = 0, downY = 0;
-  let startRotLon = 0, startRotLat = 0;
-  let boxStartLL = null;
-  let moved = false;
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (modalBackdrop.classList.contains("open")) closeModal();
+      else if (selBox) clearSelectionBox();
+    }
+  });
+
+  // Pointer interactions (rotate, box draw, click outside box to clear, click point to visualize!)
+  let ptrDown = false, ptrMode = "rotate", downX = 0, downY = 0;
+  let startRotLon = 0, startRotLat = 0, boxStartLL = null, moved = false;
 
   function findNearestPoint(sx, sy) {
     if (!catalog || !itemVecs) return -1;
     const { cx, cy, R } = getGlobeMetrics();
     const { cosL, sinL, cosP, sinP } = rotTrig();
-    let best = -1;
-    let bestD2 = 100; // 10 px radius
+    let best = -1, bestD2 = 121;
     for (let k = 0; k < matchedIndices.length; k++) {
       const i = matchedIndices[k];
       const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
       const z1 = vx * sinL + vz * cosL;
       const z2 = vy * sinP + z1 * cosP;
       if (z2 < 0) continue;
-      const x1 = vx * cosL - vz * sinL;
-      const y2 = vy * cosP - z1 * sinP;
-      const dx = (cx + x1 * R) - sx;
-      const dy = (cy - y2 * R) - sy;
+      const x1 = vx * cosL - vz * sinL, y2 = vy * cosP - z1 * sinP;
+      const dx = (cx + x1 * R) - sx, dy = (cy - y2 * R) - sy;
       const d2 = dx * dx + dy * dy;
       if (d2 < bestD2) { bestD2 = d2; best = i; }
     }
@@ -1665,22 +2694,20 @@ if __name__ == "__main__":
 
   canvas.addEventListener("pointermove", (ev) => {
     const rect = canvas.getBoundingClientRect();
-    const sx = ev.clientX - rect.left;
-    const sy = ev.clientY - rect.top;
+    const sx = ev.clientX - rect.left, sy = ev.clientY - rect.top;
 
     if (ptrDown) {
-      const dx = sx - downX;
-      const dy = sy - downY;
-      if (Math.hypot(dx, dy) > 3) moved = true;
+      const dx = sx - downX, dy = sy - downY;
+      if (Math.hypot(dx, dy) > 4) moved = true;
 
       if (ptrMode === "rotate") {
         const { R } = getGlobeMetrics();
-        const degPerPx = (90 / R);
+        const degPerPx = 90 / R;
         rotLon = ((startRotLon - dx * degPerPx + 540) % 360) - 180;
         rotLat = Math.max(-88, Math.min(88, startRotLat + dy * degPerPx));
         tooltip.style.display = "none";
         requestRender();
-      } else if (ptrMode === "box" && boxStartLL) {
+      } else if (ptrMode === "box" && boxStartLL && moved) {
         const curLL = screenToLonLat(sx, sy, true);
         if (curLL) {
           dragBox = {
@@ -1697,18 +2724,15 @@ if __name__ == "__main__":
 
     const ll = screenToLonLat(sx, sy, false);
     if (ll) {
-      cursorCoords.textContent = `${ll[1].toFixed(2)} deg N, ${ll[0].toFixed(2)} deg E | ${mode === "box" ? "Click and drag to select box" : "Drag to rotate, Shift+drag to box"}`;
+      cursorCoords.textContent = `${ll[1].toFixed(2)} N, ${ll[0].toFixed(2)} E | ${selBox ? "Click outside box to clear" : mode === "box" ? "Click and drag to draw box" : "Drag to rotate, Shift+drag to draw box"}`;
       const hit = findNearestPoint(sx, sy);
-      if (hit !== hoveredIdx) {
-        hoveredIdx = hit;
-        requestRender();
-      }
+      if (hit !== hoveredIdx) { hoveredIdx = hit; requestRender(); }
       if (hit >= 0) {
         const it = catalog.items;
         tooltip.style.display = "block";
-        tooltip.style.left = Math.min(rect.width - 300, sx + 14) + "px";
+        tooltip.style.left = Math.min(rect.width - 320, sx + 14) + "px";
         tooltip.style.top = Math.max(8, sy - 10) + "px";
-        tooltip.innerHTML = `<div class="tt-title">${escapeHtml(it.n[hit])}</div><div class="tt-meta">${escapeHtml(catalog.sources[it.s[hit]])} | ${escapeHtml(fmtZ(it.z0[hit], it.z1[hit], catalog.units[it.zu[hit]]))} | ${fmtBytes(it.b[hit])}</div>`;
+        tooltip.innerHTML = `<div class="tt-title">${escapeHtml(it.n[hit])}</div><div class="tt-meta">${escapeHtml(catalog.sources[it.s[hit]])} | ${escapeHtml(fmtZ(it.z0[hit], it.z1[hit], catalog.units[it.zu[hit]]))} | ${fmtBytes(it.b[hit])}</div><div class="tt-desc">${escapeHtml(it.d[hit].slice(0, 140))}</div>`;
       } else {
         tooltip.style.display = "none";
       }
@@ -1723,8 +2747,7 @@ if __name__ == "__main__":
     ptrDown = false;
     wrap.classList.remove("dragging");
     const rect = canvas.getBoundingClientRect();
-    const sx = ev.clientX - rect.left;
-    const sy = ev.clientY - rect.top;
+    const sx = ev.clientX - rect.left, sy = ev.clientY - rect.top;
 
     if (ptrMode === "box" && moved && dragBox) {
       if ((dragBox.e - dragBox.w) > 0.05 || (dragBox.n - dragBox.s) > 0.05) {
@@ -1732,16 +2755,22 @@ if __name__ == "__main__":
       }
       dragBox = null;
       applyFilters();
-    } else if (!moved) {
+      return;
+    }
+
+    if (!moved) {
       const hit = findNearestPoint(sx, sy);
       if (hit >= 0) {
         focusedIdx = hit;
-        const idxInList = matchedIndices.indexOf(hit);
-        if (idxInList >= listLimit) listLimit = idxInList + 20;
-        renderItemList();
-        const el = itemListEl.querySelector(`.item-row[data-idx="${hit}"]`);
-        el?.scrollIntoView({ block: "nearest" });
-        requestRender();
+        openDatasetModal(hit);
+        return;
+      }
+      // Clicking outside an active bounding box immediately clears it!
+      if (selBox) {
+        const ll = screenToLonLat(sx, sy, false);
+        if (!ll || !pointInBox(ll[0], ll[1], selBox)) {
+          clearSelectionBox();
+        }
       }
     }
   });
@@ -1755,7 +2784,6 @@ if __name__ == "__main__":
 
   window.addEventListener("resize", resizeCanvas);
 
-  // Build modality filter pills
   function initModalityChips() {
     const host = document.getElementById("modality-chips");
     host.innerHTML = "";
@@ -1779,19 +2807,22 @@ if __name__ == "__main__":
     for (const url of LAND_URLS) {
       try {
         const r = await fetch(url);
-        if (r.ok) {
-          const rings = await r.json();
-          landRings = rings.map(encodeRingVecs);
-          return;
-        }
+        if (r.ok) { landRings = (await r.json()).map(encodeRingVecs); return; }
       } catch (_) {}
     }
+  }
+
+  async function loadTileManifest() {
+    try {
+      const r = await fetch(TILE_MANIFEST_URL);
+      if (r.ok) tileManifest = await r.json();
+    } catch (_) {}
   }
 
   async function init() {
     resizeCanvas();
     try {
-      const [_, catResp] = await Promise.all([loadLand(), fetch(INDEX_URL)]);
+      const [_, __, catResp] = await Promise.all([loadLand(), loadTileManifest(), fetch(INDEX_URL)]);
       if (!catResp.ok) throw new Error(`HTTP ${catResp.status}`);
       catalog = await catResp.json();
 
@@ -1800,21 +2831,13 @@ if __name__ == "__main__":
       itemModColors = new Array(N);
       for (let i = 0; i < N; i++) {
         const [vx, vy, vz] = lonLatToVec(catalog.items.x[i], catalog.items.y[i]);
-        itemVecs[i * 3] = vx;
-        itemVecs[i * 3 + 1] = vy;
-        itemVecs[i * 3 + 2] = vz;
+        itemVecs[i * 3] = vx; itemVecs[i * 3 + 1] = vy; itemVecs[i * 3 + 2] = vz;
         const mName = catalog.modalities[catalog.items.m[i]];
         itemModColors[i] = (MODALITY_META[mName] || { color: "#CBD5E1" }).color;
       }
 
-      footprints = (catalog.footprints || []).map(fp => ({
-        i: fp.i,
-        s: fp.s,
-        m: fp.m,
-        vecs: encodeRingVecs(fp.r),
-      }));
+      footprints = (catalog.footprints || []).map(fp => ({ i: fp.i, s: fp.s, m: fp.m, vecs: encodeRingVecs(fp.r) }));
 
-      // Populate source dropdown
       sourceEl.innerHTML = `<option value="">All ${catalog.sources.length} sources</option>`;
       for (const s of catalog.sources) {
         const opt = document.createElement("option");
@@ -1824,7 +2847,7 @@ if __name__ == "__main__":
       }
 
       document.getElementById("hdr-stat").textContent =
-        `${fmtBytes(catalog.meta.total_bytes)} | ${catalog.meta.total_items.toLocaleString()} datasets | ${(catalog.meta.harmonized_measurements || 0).toLocaleString()} point records`;
+        `${fmtBytes(catalog.meta.total_bytes)} | ${catalog.meta.total_items.toLocaleString()} datasets | ${(catalog.meta.harmonized_measurements || 0).toLocaleString()} SI point records`;
 
       initModalityChips();
       loadingVeil.classList.add("hidden");
