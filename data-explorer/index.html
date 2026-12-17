@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>data explorer | veles research</title>
+<meta name="description" content="Interactive 3D globe for the Veles Research open subsurface dataset on Amazon S3. Filter by region and depth, drag a box, and download data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://velesresearch.ai/data-explorer">
+<meta property="og:site_name" content="veles research">
+<meta property="og:title" content="open subsurface data explorer">
+<meta property="og:description" content="Explore 30+ TB of open seismic, well logs, ocean cores, and geophysical grids on an interactive globe.">
+<meta property="og:image" content="https://velesresearch.ai/assets/veles-mark.png">
+<link rel="icon" sizes="32x32" href="https://velesresearch.ai/assets/favicon-32.png">
+<link rel="icon" sizes="128x128" href="https://velesresearch.ai/assets/favicon.png">
+<style>
+:root{
+  --bg:#F7F5F0;
+  --surface:#EFECE5;
+  --surface-alt:#E7E3D9;
+  --ink:#111111;
+  --muted:#5A5852;
+  --rule:#D6D1C6;
+  --accent:#04635F;
+  --accent-ink:#F7F5F0;
+  --globe-bg:#09151B;
+  --globe-ocean:#0E242E;
+  --globe-land:#1E3842;
+  --globe-coast:#4E7887;
+  --globe-grid:#193541;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Consolas,"Lucida Console",Menlo,monospace;
+  font-size:13px;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+  -webkit-text-size-adjust:100%;
+}
+a{color:inherit}
+button,input,select{
+  font:inherit;
+  color:inherit;
+}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+}
+
+header{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:.65rem 1.15rem;
+  border-bottom:1px solid var(--rule);
+  background:var(--bg);
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+}
+.brand img{width:28px;height:28px;display:block}
+nav{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+nav a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
+nav a[aria-current="page"],nav a:hover{border-bottom-color:var(--ink)}
+.hdr-stat{color:var(--muted);font-size:12px;white-space:nowrap}
+
+.workbench{
+  flex:1 1 auto;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 410px;
+}
+
+.stage{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  background:var(--globe-bg);
+  border-right:1px solid var(--rule);
+  overflow:hidden;
+}
+
+.toolbar{
+  flex:0 0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.45rem;
+  padding:.55rem .85rem;
+  background:var(--bg);
+  border-bottom:1px solid var(--rule);
+}
+.seg{
+  display:inline-flex;
+  border:1px solid var(--ink);
+}
+.seg button{
+  border:0;
+  background:var(--bg);
+  padding:.3rem .65rem;
+  cursor:pointer;
+  font-size:12px;
+}
+.seg button + button{border-left:1px solid var(--ink)}
+.seg button.active{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+.btn{
+  border:1px solid var(--rule);
+  background:var(--surface);
+  padding:.3rem .6rem;
+  cursor:pointer;
+  font-size:12px;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-ink);
+}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.search-input{
+  flex:1 1 150px;
+  min-width:130px;
+  max-width:260px;
+  border:1px solid var(--rule);
+  background:#fff;
+  padding:.3rem .55rem;
+  font-size:12px;
+}
+.select-input{
+  border:1px solid var(--rule);
+  background:#fff;
+  padding:.3rem .45rem;
+  font-size:12px;
+}
+
+.filterbar{
+  flex:0 0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.35rem .5rem;
+  padding:.42rem .85rem;
+  background:var(--surface);
+  border-bottom:1px solid var(--rule);
+  font-size:12px;
+}
+.mod-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  border:1px solid var(--rule);
+  background:var(--bg);
+  padding:.18rem .48rem;
+  cursor:pointer;
+  font-size:11.5px;
+  user-select:none;
+}
+.mod-chip.off{opacity:.38;text-decoration:line-through}
+.swatch{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+
+.depth-row{
+  display:inline-flex;
+  align-items:center;
+  gap:.3rem;
+  margin-left:auto;
+}
+.depth-row input[type="number"]{
+  width:68px;
+  border:1px solid var(--rule);
+  background:#fff;
+  padding:.18rem .35rem;
+  font-size:11.5px;
+}
+
+.canvas-wrap{
+  position:relative;
+  flex:1 1 auto;
+  min-height:360px;
+  cursor:grab;
+  touch-action:none;
+}
+.canvas-wrap.box-mode{cursor:crosshair}
+.canvas-wrap.dragging{cursor:grabbing}
+.canvas-wrap.box-mode.dragging{cursor:crosshair}
+canvas#globe{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.globe-hud-top{
+  position:absolute;
+  top:.65rem;
+  left:.75rem;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.3rem;
+  pointer-events:auto;
+}
+.preset-btn{
+  border:1px solid rgba(214,209,198,.32);
+  background:rgba(9,21,27,.78);
+  color:#DCE6EA;
+  padding:.22rem .5rem;
+  font-size:11px;
+  cursor:pointer;
+}
+.preset-btn:hover{border-color:#DCE6EA;background:rgba(14,36,46,.95)}
+
+.zoom-ctrls{
+  position:absolute;
+  top:.65rem;
+  right:.75rem;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.zoom-ctrls button{
+  width:28px;
+  height:28px;
+  border:1px solid rgba(214,209,198,.35);
+  background:rgba(9,21,27,.82);
+  color:#F7F5F0;
+  cursor:pointer;
+  font-size:14px;
+  line-height:1;
+}
+.zoom-ctrls button:hover{border-color:#F7F5F0}
+
+.globe-hud-bottom{
+  position:absolute;
+  left:.75rem;
+  right:.75rem;
+  bottom:.6rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:.75rem;
+  pointer-events:none;
+  font-size:11.5px;
+  color:#B7CAD2;
+}
+.hud-pill{
+  background:rgba(9,21,27,.82);
+  border:1px solid rgba(214,209,198,.25);
+  padding:.25rem .55rem;
+}
+
+.tooltip{
+  position:absolute;
+  display:none;
+  pointer-events:none;
+  max-width:290px;
+  background:rgba(17,17,17,.94);
+  color:#F7F5F0;
+  border:1px solid #4E7887;
+  padding:.45rem .6rem;
+  font-size:11.5px;
+  line-height:1.35;
+  z-index:20;
+}
+.tooltip .tt-title{font-weight:600;margin-bottom:.2rem}
+.tooltip .tt-meta{color:#B7CAD2}
+
+.loading-veil{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  background:rgba(9,21,27,.88);
+  color:#F7F5F0;
+  z-index:30;
+  font-size:13px;
+}
+.loading-veil.hidden{display:none}
+
+/* Right workbench inspector */
+.panel{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  background:var(--bg);
+  overflow:hidden;
+}
+.panel-section{
+  padding:.8rem 1rem;
+  border-bottom:1px solid var(--rule);
+  flex:0 0 auto;
+}
+.panel-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin:0 0 .5rem;
+  font-size:14px;
+  font-weight:600;
+}
+.muted{color:var(--muted)}
+
+.bbox-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:.35rem;
+  margin-bottom:.5rem;
+}
+.bbox-cell label{
+  display:block;
+  font-size:10.5px;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.bbox-cell input{
+  width:100%;
+  border:1px solid var(--rule);
+  background:#fff;
+  padding:.2rem .3rem;
+  font-size:11.5px;
+}
+.opt-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.opt-row label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.45rem;
+  margin:.55rem 0;
+}
+.stat-box{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:.4rem .5rem;
+}
+.stat-val{font-size:14px;font-weight:600}
+.stat-lbl{font-size:10.5px;color:var(--muted)}
+
+.z-summary{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:.35rem;
+}
+
+.dl-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.4rem;
+  margin-top:.55rem;
+}
+.dl-grid button{
+  text-align:left;
+  padding:.42rem .55rem;
+  font-size:11.5px;
+}
+.dl-sub{display:block;font-size:10px;opacity:.8;margin-top:1px}
+
+details.sql-box{
+  margin-top:.6rem;
+  font-size:11.5px;
+}
+details.sql-box summary{cursor:pointer;color:var(--accent)}
+details.sql-box pre{
+  margin:.4rem 0 0;
+  padding:.5rem;
+  background:#15181A;
+  color:#E6EDF0;
+  overflow-x:auto;
+  font-size:11px;
+  line-height:1.4;
+}
+
+.list-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:.55rem 1rem;
+  background:var(--surface);
+  border-bottom:1px solid var(--rule);
+  font-size:12px;
+}
+.item-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+}
+.item-row{
+  padding:.6rem 1rem;
+  border-bottom:1px solid var(--rule);
+  cursor:pointer;
+}
+.item-row:hover{background:var(--surface)}
+.item-row.active{background:var(--surface-alt);border-left:3px solid var(--accent);padding-left:calc(1rem - 3px)}
+.item-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.5rem;
+}
+.item-name{
+  font-weight:600;
+  font-size:12px;
+  word-break:break-word;
+}
+.item-size{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.item-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem .65rem;
+  margin-top:.25rem;
+  font-size:11px;
+  color:var(--muted);
+}
+.item-actions{
+  margin-top:.35rem;
+  display:flex;
+  gap:.4rem;
+  flex-wrap:wrap;
+}
+.mini-btn{
+  border:1px solid var(--rule);
+  background:var(--bg);
+  padding:.15rem .45rem;
+  font-size:11px;
+  cursor:pointer;
+  text-decoration:none;
+}
+.mini-btn:hover{border-color:var(--ink)}
+
+.file-drawer{
+  margin-top:.45rem;
+  padding:.45rem .55rem;
+  background:#fff;
+  border:1px solid var(--rule);
+  font-size:11px;
+  max-height:190px;
+  overflow-y:auto;
+}
+.file-line{
+  display:flex;
+  justify-content:space-between;
+  gap:.5rem;
+  padding:.18rem 0;
+  border-bottom:1px dashed var(--rule);
+}
+.file-line:last-child{border-bottom:0}
+.file-line a{color:var(--accent);text-decoration:none;word-break:break-all}
+.file-line a:hover{text-decoration:underline}
+
+.toast{
+  position:fixed;
+  bottom:1rem;
+  right:1rem;
+  background:var(--ink);
+  color:var(--bg);
+  padding:.5rem .85rem;
+  font-size:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .15s;
+  z-index:50;
+}
+.toast.show{opacity:1}
+
+@media (max-width:960px){
+  body{height:auto;min-height:100vh}
+  .workbench{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  .stage{border-right:0;border-bottom:1px solid var(--rule)}
+  .panel{overflow:visible}
+  .item-list{max-height:520px}
+  .depth-row{margin-left:0}
+  .hdr-stat{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="https://velesresearch.ai/assets/veles-mark.png" alt="veles research logo">
+    <span>veles research</span>
+  </a>
+  <nav aria-label="Primary">
+    <a href="/open-data">open data</a>
+    <a href="/data-explorer" aria-current="page">data explorer</a>
+    <a href="https://github.com/mnky9800n/open-subsurface-data">github</a>
+  </nav>
+  <span class="hdr-stat" id="hdr-stat">loading catalog...</span>
+</header>
+
+<div class="workbench">
+  <section class="stage" aria-label="Interactive globe">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Interaction mode">
+        <button id="mode-rotate" class="active" type="button">Rotate globe</button>
+        <button id="mode-box" type="button">Draw box</button>
+      </div>
+      <input class="search-input" id="search-box" type="search" placeholder="Filter name, survey, or basin" aria-label="Search datasets">
+      <select class="select-input" id="source-select" aria-label="Filter by source">
+        <option value="">All 28 sources</option>
+      </select>
+      <button class="btn" id="btn-clear-box" type="button" disabled>Clear box</button>
+      <button class="btn" id="btn-reset-view" type="button">Reset view</button>
+    </div>
+
+    <div class="filterbar">
+      <div id="modality-chips" style="display:flex;flex-wrap:wrap;gap:.35rem"></div>
+      <div class="depth-row">
+        <select class="select-input" id="z-domain" aria-label="Vertical domain">
+          <option value="">All vertical units</option>
+          <option value="m_depth">Depth (m)</option>
+          <option value="twt_ms">Seismic TWT (ms)</option>
+          <option value="m_elev">Elevation (m)</option>
+        </select>
+        <input type="number" id="z-min" placeholder="Min z" aria-label="Minimum depth or time">
+        <input type="number" id="z-max" placeholder="Max z" aria-label="Maximum depth or time">
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="globe"></canvas>
+
+      <div class="globe-hud-top">
+        <button class="preset-btn" data-view="-91,27.5,3.2" type="button">Gulf of America</button>
+        <button class="preset-btn" data-view="4.5,53.5,3.8" type="button">North Sea</button>
+        <button class="preset-btn" data-view="134,-26,2.2" type="button">Australia</button>
+        <button class="preset-btn" data-view="-100,39,2.4" type="button">US onshore</button>
+        <button class="preset-btn" data-view="-35,20,1.0" type="button">Global</button>
+      </div>
+
+      <div class="zoom-ctrls" aria-label="Zoom controls">
+        <button id="zoom-in" type="button" title="Zoom in">+</button>
+        <button id="zoom-out" type="button" title="Zoom out">-</button>
+      </div>
+
+      <div class="globe-hud-bottom">
+        <div class="hud-pill" id="cursor-coords">Drag to rotate, Shift+drag or Draw box to select a region</div>
+        <div class="hud-pill" id="render-stat"></div>
+      </div>
+
+      <div class="tooltip" id="tooltip"></div>
+
+      <div class="loading-veil" id="loading-veil">
+        <div id="loading-msg">Loading unified subsurface catalog from Amazon S3...</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Selection and download">
+    <div class="panel-section">
+      <div class="panel-title">
+        <span id="sel-heading">Region selection</span>
+        <span class="muted" id="sel-badge" style="font-size:11.5px;font-weight:400">global view</span>
+      </div>
+
+      <div class="bbox-grid">
+        <div class="bbox-cell"><label for="box-w">West lon</label><input id="box-w" type="number" step="0.1" placeholder="-180"></div>
+        <div class="bbox-cell"><label for="box-s">South lat</label><input id="box-s" type="number" step="0.1" placeholder="-90"></div>
+        <div class="bbox-cell"><label for="box-e">East lon</label><input id="box-e" type="number" step="0.1" placeholder="180"></div>
+        <div class="bbox-cell"><label for="box-n">North lat</label><input id="box-n" type="number" step="0.1" placeholder="90"></div>
+      </div>
+
+      <div class="opt-row">
+        <label><input type="checkbox" id="include-global"> Include global-extent grids in box</label>
+        <button class="mini-btn" id="btn-apply-box" type="button">Apply bounds</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="st-datasets">0</div>
+          <div class="stat-lbl">datasets</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-files">0</div>
+          <div class="stat-lbl">S3 files</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-bytes">0 B</div>
+          <div class="stat-lbl">data size</div>
+        </div>
+      </div>
+
+      <div class="z-summary" id="z-summary"></div>
+
+      <div class="dl-grid">
+        <button class="btn primary" id="dl-sh" type="button">
+          Download AWS CLI script
+          <span class="dl-sub">pull matching S3 data (.sh)</span>
+        </button>
+        <button class="btn primary" id="dl-py" type="button">
+          Download Python script
+          <span class="dl-sub">no AWS CLI needed (.py)</span>
+        </button>
+        <button class="btn" id="dl-csv" type="button">
+          Export metadata CSV
+          <span class="dl-sub">locations, depths, S3 paths</span>
+        </button>
+        <button class="btn" id="dl-geojson" type="button">
+          Export GeoJSON
+          <span class="dl-sub">QGIS and GeoPandas ready</span>
+        </button>
+      </div>
+
+      <details class="sql-box">
+        <summary>Query full GeoParquet catalog and 1.5M+ point measurements</summary>
+        <pre id="sql-preview"></pre>
+        <div style="margin-top:.4rem;display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="mini-btn" id="btn-copy-sql" type="button">Copy DuckDB query</button>
+          <a class="mini-btn" id="link-catalog-pq" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/catalog.parquet">catalog.parquet</a>
+          <a class="mini-btn" id="link-meas-pq" href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/harmonized/measurements.parquet">measurements.parquet</a>
+        </div>
+      </details>
+    </div>
+
+    <div class="list-head">
+      <span id="list-count">Matched datasets</span>
+      <select class="select-input" id="sort-select" aria-label="Sort matched datasets" style="font-size:11.5px;padding:.15rem .35rem">
+        <option value="bytes">Largest first</option>
+        <option value="depth">Deepest first</option>
+        <option value="name">Name A-Z</option>
+      </select>
+    </div>
+
+    <div class="item-list" id="item-list"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const BUCKET = "veleslabs-open-subsurface-data";
+  const REGION = "us-west-2";
+  const BUCKET_URL = `https://${BUCKET}.s3.${REGION}.amazonaws.com/`;
+  const INDEX_URL = `${BUCKET_URL}data/index/explorer.json`;
+  const LAND_URLS = ["https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/land.json", "/data-explorer/land.json", "./land.json"];
+
+  const MODALITY_META = {
+    seismic_3d:      { label: "Seismic 3D",      color: "#2DD4BF" },
+    seismic_2d:      { label: "Seismic 2D",      color: "#F97316" },
+    well_log:        { label: "Well logs",       color: "#34D399" },
+    borehole:        { label: "Boreholes",       color: "#60A5FA" },
+    core:            { label: "Ocean cores",     color: "#FBBF24" },
+    geophysics_grid: { label: "Geophysics",      color: "#C084FC" },
+    geology_map:     { label: "Geology maps",    color: "#F472B6" },
+    waveform:        { label: "Waveforms",       color: "#F87171" },
+    ocean_surface:   { label: "Ocean surface",   color: "#38BDF8" },
+  };
+
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  let catalog = null;
+  let landRings = [];       // Array of Float32Array [vx,vy,vz, ...]
+  let footprints = [];      // Array of { idx, color, pts: Float32Array }
+  let itemVecs = null;      // Float32Array [vx,vy,vz, ...] length = 3 * N
+  let itemModColors = [];
+  let enabledMods = new Set(Object.keys(MODALITY_META));
+
+  // View state
+  let rotLon = -42;
+  let rotLat = 24;
+  let zoom = 1.05;
+  let mode = "rotate"; // "rotate" | "box"
+  let selBox = null;   // { w, s, e, n } or null
+  let dragBox = null;  // live drag preview { w, s, e, n }
+  let hoveredIdx = -1;
+  let focusedIdx = -1;
+  let matchedIndices = [];
+  let matchedMask = null;
+  let listLimit = 80;
+
+  // DOM refs
+  const canvas = document.getElementById("globe");
+  const ctx = canvas.getContext("2d");
+  const wrap = document.getElementById("canvas-wrap");
+  const tooltip = document.getElementById("tooltip");
+  const cursorCoords = document.getElementById("cursor-coords");
+  const renderStat = document.getElementById("render-stat");
+  const loadingVeil = document.getElementById("loading-veil");
+  const loadingMsg = document.getElementById("loading-msg");
+  const itemListEl = document.getElementById("item-list");
+  const toastEl = document.getElementById("toast");
+
+  const boxW = document.getElementById("box-w");
+  const boxS = document.getElementById("box-s");
+  const boxE = document.getElementById("box-e");
+  const boxN = document.getElementById("box-n");
+  const includeGlobalEl = document.getElementById("include-global");
+  const searchEl = document.getElementById("search-box");
+  const sourceEl = document.getElementById("source-select");
+  const zDomainEl = document.getElementById("z-domain");
+  const zMinEl = document.getElementById("z-min");
+  const zMaxEl = document.getElementById("z-max");
+  const sortEl = document.getElementById("sort-select");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  function fmtBytes(b) {
+    if (!b || b <= 0) return "0 B";
+    const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+    let i = 0;
+    let v = b;
+    while (v >= 1000 && i < units.length - 1) { v /= 1000; i++; }
+    return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + " " + units[i];
+  }
+
+  function fmtZ(z0, z1, unit) {
+    if (z0 == null && z1 == null) return "depth unparsed";
+    const uLabel = unit === "twt_ms" ? "ms TWT" : unit === "m_elev" ? "m elev" : "m";
+    if (z0 != null && z1 != null && z0 !== z1) return `${Math.round(z0).toLocaleString()} to ${Math.round(z1).toLocaleString()} ${uLabel}`;
+    const v = z1 != null ? z1 : z0;
+    return `${Math.round(v).toLocaleString()} ${uLabel}`;
+  }
+
+  function lonLatToVec(lon, lat) {
+    const lam = lon * DEG;
+    const phi = lat * DEG;
+    const cp = Math.cos(phi);
+    return [cp * Math.sin(lam), Math.sin(phi), cp * Math.cos(lam)];
+  }
+
+  function encodeRingVecs(ring) {
+    const arr = new Float32Array(ring.length * 3);
+    for (let i = 0; i < ring.length; i++) {
+      const [vx, vy, vz] = lonLatToVec(ring[i][0], ring[i][1]);
+      arr[i * 3] = vx;
+      arr[i * 3 + 1] = vy;
+      arr[i * 3 + 2] = vz;
+    }
+    return arr;
+  }
+
+  function getGlobeMetrics() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const baseR = Math.min(w, h) * 0.43;
+    return { w, h, cx: w / 2, cy: h / 2, R: baseR * zoom };
+  }
+
+  function rotTrig() {
+    const lam0 = rotLon * DEG;
+    const phi0 = rotLat * DEG;
+    return {
+      cosL: Math.cos(lam0),
+      sinL: Math.sin(lam0),
+      cosP: Math.cos(phi0),
+      sinP: Math.sin(phi0),
+    };
+  }
+
+  function screenToLonLat(sx, sy, clampEdge) {
+    const { cx, cy, R } = getGlobeMetrics();
+    let x = (sx - cx) / R;
+    let y = (cy - sy) / R;
+    const r2 = x * x + y * y;
+    let z;
+    if (r2 > 1) {
+      if (!clampEdge) return null;
+      const inv = 1 / Math.sqrt(r2);
+      x *= inv;
+      y *= inv;
+      z = 0;
+    } else {
+      z = Math.sqrt(1 - r2);
+    }
+    const { cosL, sinL, cosP, sinP } = rotTrig();
+    const y1 = y * cosP + z * sinP;
+    const z1 = -y * sinP + z * cosP;
+    const vx = x * cosL + z1 * sinL;
+    const vz = -x * sinL + z1 * cosL;
+    const lat = Math.asin(Math.max(-1, Math.min(1, y1))) * RAD;
+    const lon = Math.atan2(vx, vz) * RAD;
+    return [lon, lat];
+  }
+
+  // Project a 3D ring onto the orthographic front hemisphere, clamping horizon crossings to the limb
+  function clipRingToFront(ringVecs, cosL, sinL, cosP, sinP) {
+    const n = ringVecs.length / 3;
+    const xs = new Float32Array(n);
+    const ys = new Float32Array(n);
+    const zs = new Float32Array(n);
+    let anyFront = false;
+    let allFront = true;
+    for (let i = 0; i < n; i++) {
+      const vx = ringVecs[i * 3];
+      const vy = ringVecs[i * 3 + 1];
+      const vz = ringVecs[i * 3 + 2];
+      const x1 = vx * cosL - vz * sinL;
+      const z1 = vx * sinL + vz * cosL;
+      const y2 = vy * cosP - z1 * sinP;
+      const z2 = vy * sinP + z1 * cosP;
+      xs[i] = x1; ys[i] = y2; zs[i] = z2;
+      if (z2 >= 0) anyFront = true;
+      else allFront = false;
+    }
+    if (!anyFront) return [];
+    const out = [];
+    if (allFront) {
+      for (let i = 0; i < n; i++) out.push(xs[i], ys[i]);
+      return out;
+    }
+    for (let i = 0; i < n; i++) {
+      const x = xs[i], y = ys[i], z = zs[i];
+      if (z >= 0) {
+        out.push(x, y);
+      } else {
+        const len = Math.hypot(x, y);
+        if (len > 1e-5) out.push(x / len, y / len);
+      }
+    }
+    return out;
+  }
+
+  function traceBoxRing(box) {
+    const pts = [];
+    const steps = 20;
+    const { w, s, e, n } = box;
+    const spanLon = e >= w ? (e - w) : (360 - w + e);
+    for (let i = 0; i <= steps; i++) {
+      let lon = w + (spanLon * i) / steps;
+      if (lon > 180) lon -= 360;
+      pts.push([lon, n]);
+    }
+    for (let i = 1; i <= steps; i++) pts.push([e, n - ((n - s) * i) / steps]);
+    for (let i = 1; i <= steps; i++) {
+      let lon = e - (spanLon * i) / steps;
+      if (lon < -180) lon += 360;
+      pts.push([lon, s]);
+    }
+    for (let i = 1; i <= steps; i++) pts.push([w, s + ((n - s) * i) / steps]);
+    return encodeRingVecs(pts);
+  }
+
+  let rafPending = false;
+  function requestRender() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        renderGlobe();
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestRender();
+  }
+
+  function renderGlobe() {
+    const { w, h, cx, cy, R } = getGlobeMetrics();
+    const { cosL, sinL, cosP, sinP } = rotTrig();
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle deep-space backdrop gradient
+    const bgGrad = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(w, h) * 0.78);
+    bgGrad.addColorStop(0, "#102732");
+    bgGrad.addColorStop(1, "#071116");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Clip to sphere disk
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.closePath();
+
+    // Bathymetric ocean sphere fill
+    const oceanGrad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.08, cx, cy, R * 1.05);
+    oceanGrad.addColorStop(0, "#143746");
+    oceanGrad.addColorStop(0.65, "#0D242F");
+    oceanGrad.addColorStop(1, "#08171F");
+    ctx.fillStyle = oceanGrad;
+    ctx.fill();
+    ctx.clip();
+
+    // Graticule (every 30 deg, or 15 deg when zoomed in)
+    const step = zoom > 2.2 ? 15 : 30;
+    ctx.strokeStyle = "rgba(78, 120, 135, 0.22)";
+    ctx.lineWidth = 0.75;
+    ctx.beginPath();
+    for (let lon = -180; lon < 180; lon += step) {
+      let started = false;
+      for (let lat = -85; lat <= 85; lat += 5) {
+        const [vx, vy, vz] = lonLatToVec(lon, lat);
+        const x1 = vx * cosL - vz * sinL;
+        const z1 = vx * sinL + vz * cosL;
+        const y2 = vy * cosP - z1 * sinP;
+        const z2 = vy * sinP + z1 * cosP;
+        if (z2 >= 0) {
+          const sx = cx + x1 * R;
+          const sy = cy - y2 * R;
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else ctx.lineTo(sx, sy);
+        } else {
+          started = false;
+        }
+      }
+    }
+    for (let lat = -60; lat <= 60; lat += step) {
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 5) {
+        const [vx, vy, vz] = lonLatToVec(lon, lat);
+        const x1 = vx * cosL - vz * sinL;
+        const z1 = vx * sinL + vz * cosL;
+        const y2 = vy * cosP - z1 * sinP;
+        const z2 = vy * sinP + z1 * cosP;
+        if (z2 >= 0) {
+          const sx = cx + x1 * R;
+          const sy = cy - y2 * R;
+          if (!started) { ctx.moveTo(sx, sy); started = true; }
+          else ctx.lineTo(sx, sy);
+        } else {
+          started = false;
+        }
+      }
+    }
+    ctx.stroke();
+
+    // Land polygons
+    ctx.fillStyle = "#1D3640";
+    ctx.strokeStyle = "#48707E";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    for (let r = 0; r < landRings.length; r++) {
+      const clipped = clipRingToFront(landRings[r], cosL, sinL, cosP, sinP);
+      if (clipped.length < 6) continue;
+      ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
+      for (let i = 2; i < clipped.length; i += 2) {
+        ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
+      }
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Seismic survey footprints (when zoomed or always subtly visible)
+    if (catalog && footprints.length) {
+      const hasBox = Boolean(selBox || dragBox);
+      for (let f = 0; f < footprints.length; f++) {
+        const fp = footprints[f];
+        const modName = catalog.modalities[fp.m];
+        if (!enabledMods.has(modName)) continue;
+        const isMatched = matchedMask && matchedMask[fp.i] === 1;
+        const clipped = clipRingToFront(fp.vecs, cosL, sinL, cosP, sinP);
+        if (clipped.length < 6) continue;
+        ctx.beginPath();
+        ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
+        for (let i = 2; i < clipped.length; i += 2) {
+          ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
+        }
+        ctx.closePath();
+        ctx.fillStyle = isMatched ? "rgba(45, 212, 191, 0.34)" : (hasBox ? "rgba(45, 212, 191, 0.06)" : "rgba(45, 212, 191, 0.18)");
+        ctx.strokeStyle = isMatched ? "#5EEAD4" : "rgba(45, 212, 191, 0.25)";
+        ctx.lineWidth = isMatched ? 1.0 : 0.5;
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Dataset points
+    let visibleCount = 0;
+    if (catalog && itemVecs) {
+      const N = catalog.items.x.length;
+      const mods = catalog.items.m;
+      const modNames = catalog.modalities;
+      const hasBox = Boolean(selBox || dragBox);
+      const basePt = zoom > 3 ? 3.2 : zoom > 1.6 ? 2.4 : 1.9;
+
+      // Draw unmatched muted points first when a box is active
+      if (hasBox) {
+        ctx.fillStyle = "rgba(148, 175, 186, 0.16)";
+        for (let i = 0; i < N; i++) {
+          if (matchedMask[i] === 1) continue;
+          if (!enabledMods.has(modNames[mods[i]])) continue;
+          const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
+          const z1 = vx * sinL + vz * cosL;
+          const z2 = vy * sinP + z1 * cosP;
+          if (z2 < 0) continue;
+          const x1 = vx * cosL - vz * sinL;
+          const y2 = vy * cosP - z1 * sinP;
+          const sx = cx + x1 * R;
+          const sy = cy - y2 * R;
+          if (sx < -4 || sx > w + 4 || sy < -4 || sy > h + 4) continue;
+          ctx.fillRect(sx - 0.9, sy - 0.9, 1.8, 1.8);
+        }
+      }
+
+      // Group matched points by modality color for fast batched fills
+      const buckets = new Map();
+      for (let k = 0; k < matchedIndices.length; k++) {
+        const i = matchedIndices[k];
+        const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
+        const z1 = vx * sinL + vz * cosL;
+        const z2 = vy * sinP + z1 * cosP;
+        if (z2 < 0) continue;
+        const x1 = vx * cosL - vz * sinL;
+        const y2 = vy * cosP - z1 * sinP;
+        const sx = cx + x1 * R;
+        const sy = cy - y2 * R;
+        if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+        visibleCount++;
+        const c = itemModColors[i];
+        let arr = buckets.get(c);
+        if (!arr) { arr = []; buckets.set(c, arr); }
+        arr.push(sx, sy);
+      }
+
+      const half = basePt / 2;
+      for (const [color, coords] of buckets.entries()) {
+        ctx.fillStyle = color;
+        for (let j = 0; j < coords.length; j += 2) {
+          ctx.fillRect(coords[j] - half, coords[j + 1] - half, basePt, basePt);
+        }
+      }
+
+      // Highlight hovered or focused item
+      for (const special of [focusedIdx, hoveredIdx]) {
+        if (special < 0) continue;
+        const vx = itemVecs[special * 3], vy = itemVecs[special * 3 + 1], vz = itemVecs[special * 3 + 2];
+        const z1 = vx * sinL + vz * cosL;
+        const z2 = vy * sinP + z1 * cosP;
+        if (z2 < 0) continue;
+        const x1 = vx * cosL - vz * sinL;
+        const y2 = vy * cosP - z1 * sinP;
+        const sx = cx + x1 * R;
+        const sy = cy - y2 * R;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+    }
+
+    // Active or dragging geodesic bounding box
+    const activeBox = dragBox || selBox;
+    if (activeBox) {
+      const boxVecs = traceBoxRing(activeBox);
+      const clipped = clipRingToFront(boxVecs, cosL, sinL, cosP, sinP);
+      if (clipped.length >= 6) {
+        ctx.beginPath();
+        ctx.moveTo(cx + clipped[0] * R, cy - clipped[1] * R);
+        for (let i = 2; i < clipped.length; i += 2) {
+          ctx.lineTo(cx + clipped[i] * R, cy - clipped[i + 1] * R);
+        }
+        ctx.closePath();
+        ctx.fillStyle = dragBox ? "rgba(251, 191, 36, 0.22)" : "rgba(45, 212, 191, 0.16)";
+        ctx.fill();
+        ctx.strokeStyle = dragBox ? "#FBBF24" : "#F7F5F0";
+        ctx.lineWidth = 1.75;
+        ctx.setLineDash(dragBox ? [5, 4] : []);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    ctx.restore();
+
+    // Subtle crisp atmospheric rim around sphere
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(130, 178, 194, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    if (catalog) {
+      renderStat.textContent = `${visibleCount.toLocaleString()} visible on front hemisphere`;
+    }
+  }
+
+  function lonInRange(x0, x1, w, e) {
+    if (w <= e) return x1 >= w && x0 <= e;
+    // Antimeridian wrap
+    return x1 >= w || x0 <= e;
+  }
+
+  function applyFilters() {
+    if (!catalog) return;
+    const it = catalog.items;
+    const N = it.x.length;
+    if (!matchedMask || matchedMask.length !== N) matchedMask = new Uint8Array(N);
+    else matchedMask.fill(0);
+
+    const q = searchEl.value.trim().toLowerCase();
+    const srcFilter = sourceEl.value;
+    const zDom = zDomainEl.value;
+    const zMinVal = zMinEl.value !== "" ? parseFloat(zMinEl.value) : null;
+    const zMaxVal = zMaxEl.value !== "" ? parseFloat(zMaxEl.value) : null;
+    const incGlobal = includeGlobalEl.checked;
+    const activeBox = dragBox || selBox;
+
+    const matched = [];
+    for (let i = 0; i < N; i++) {
+      const mod = catalog.modalities[it.m[i]];
+      if (!enabledMods.has(mod)) continue;
+      const src = catalog.sources[it.s[i]];
+      if (srcFilter && src !== srcFilter) continue;
+
+      if (q) {
+        const hay = (it.n[i] + " " + src + " " + it.id[i]).toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+
+      if (zDom && catalog.units[it.zu[i]] !== zDom) continue;
+      if (zMinVal !== null) {
+        const zhi = it.z1[i] != null ? it.z1[i] : it.z0[i];
+        if (zhi == null || zhi < zMinVal) continue;
+      }
+      if (zMaxVal !== null) {
+        const zlo = it.z0[i] != null ? it.z0[i] : it.z1[i];
+        if (zlo == null || zlo > zMaxVal) continue;
+      }
+
+      if (activeBox) {
+        const x0 = it.x0[i], y0 = it.y0[i], x1 = it.x1[i], y1 = it.y1[i];
+        const isGlobal = (x1 - x0) >= 240;
+        if (isGlobal && !incGlobal) continue;
+        if (y1 < activeBox.s || y0 > activeBox.n) continue;
+        if (!lonInRange(x0, x1, activeBox.w, activeBox.e)) continue;
+      }
+
+      matchedMask[i] = 1;
+      matched.push(i);
+    }
+
+    const sortBy = sortEl.value;
+    if (sortBy === "bytes") {
+      matched.sort((a, b) => it.b[b] - it.b[a]);
+    } else if (sortBy === "depth") {
+      matched.sort((a, b) => (it.z1[b] || 0) - (it.z1[a] || 0));
+    } else {
+      matched.sort((a, b) => it.n[a].localeCompare(it.n[b]));
+    }
+
+    matchedIndices = matched;
+    listLimit = 80;
+    updateSummaryAndList();
+    requestRender();
+  }
+
+  function computeDedupStats(indices) {
+    const it = catalog.items;
+    let totalBytes = 0;
+    let totalFiles = 0;
+    const seenShared = new Set();
+    let minDepth = Infinity, maxDepth = -Infinity;
+    let maxTwt = -Infinity;
+    for (let k = 0; k < indices.length; k++) {
+      const i = indices[k];
+      const src = catalog.sources[it.s[i]];
+      const pref = it.p[i];
+      if (src === "boem" || src === "boem-frs" || src === "kgs-las" || src === "tellus") {
+        if (!seenShared.has(pref)) {
+          seenShared.add(pref);
+          totalBytes += catalog.meta.source_bytes[src] || it.b[i];
+          totalFiles += catalog.meta.source_files[src] || it.fc[i];
+        }
+      } else {
+        totalBytes += it.b[i];
+        totalFiles += it.fc[i];
+      }
+      const u = catalog.units[it.zu[i]];
+      if (u === "m_depth" && it.z1[i] != null) {
+        const z0 = it.z0[i] != null ? it.z0[i] : 0;
+        if (z0 < minDepth) minDepth = z0;
+        if (it.z1[i] > maxDepth) maxDepth = it.z1[i];
+      } else if (u === "twt_ms" && it.z1[i] != null) {
+        if (it.z1[i] > maxTwt) maxTwt = it.z1[i];
+      }
+    }
+    return { totalBytes, totalFiles, minDepth, maxDepth, maxTwt };
+  }
+
+  function updateSummaryAndList() {
+    const activeBox = dragBox || selBox;
+    const st = computeDedupStats(matchedIndices);
+    document.getElementById("st-datasets").textContent = matchedIndices.length.toLocaleString();
+    document.getElementById("st-files").textContent = st.totalFiles.toLocaleString();
+    document.getElementById("st-bytes").textContent = fmtBytes(st.totalBytes);
+
+    const zParts = [];
+    if (st.maxDepth > -Infinity) zParts.push(`Depth ${Math.round(st.minDepth).toLocaleString()} to ${Math.round(st.maxDepth).toLocaleString()} m`);
+    if (st.maxTwt > -Infinity) zParts.push(`Seismic up to ${Math.round(st.maxTwt).toLocaleString()} ms TWT`);
+    document.getElementById("z-summary").textContent = zParts.join(" | ") || "No numeric depth range in selection";
+
+    document.getElementById("sel-badge").textContent = activeBox
+      ? `${activeBox.w.toFixed(1)}, ${activeBox.s.toFixed(1)} to ${activeBox.e.toFixed(1)}, ${activeBox.n.toFixed(1)}`
+      : "global view";
+    document.getElementById("btn-clear-box").disabled = !selBox;
+
+    if (activeBox) {
+      boxW.value = activeBox.w.toFixed(2);
+      boxS.value = activeBox.s.toFixed(2);
+      boxE.value = activeBox.e.toFixed(2);
+      boxN.value = activeBox.n.toFixed(2);
+    } else {
+      boxW.value = ""; boxS.value = ""; boxE.value = ""; boxN.value = "";
+    }
+
+    updateSqlPreview(activeBox);
+    renderItemList();
+  }
+
+  function updateSqlPreview(box) {
+    const where = box
+      ? `WHERE max_lon >= ${box.w.toFixed(3)} AND min_lon <= ${box.e.toFixed(3)}\n  AND max_lat >= ${box.s.toFixed(3)} AND min_lat <= ${box.n.toFixed(3)}`
+      : `WHERE z_max IS NOT NULL`;
+    const sql = `-- Query unified catalog directly from S3 with DuckDB\nSELECT source, modality, name, lon, lat, z_min, z_max, z_unit, s3_prefix\nFROM read_parquet('${BUCKET_URL}data/index/catalog.parquet')\n${where}\nORDER BY bytes DESC\nLIMIT 50;\n\n-- Query individual wells, cores, and boreholes\nSELECT source, name, lon, lat, z_min_m, z_max_m, water_depth_m, s3_key\nFROM read_parquet('${BUCKET_URL}data/harmonized/measurements.parquet')\n${box ? `WHERE lon BETWEEN ${box.w.toFixed(3)} AND ${box.e.toFixed(3)} AND lat BETWEEN ${box.s.toFixed(3)} AND ${box.n.toFixed(3)}` : `WHERE z_max_m > 1000`}\nLIMIT 50;`;
+    document.getElementById("sql-preview").textContent = sql;
+  }
+
+  function renderItemList() {
+    const it = catalog.items;
+    const shown = Math.min(matchedIndices.length, listLimit);
+    document.getElementById("list-count").textContent = `Showing ${shown.toLocaleString()} of ${matchedIndices.length.toLocaleString()} datasets`;
+
+    if (matchedIndices.length === 0) {
+      itemListEl.innerHTML = `<div style="padding:1.25rem 1rem;color:var(--muted)">No datasets match the current box and filters. Widen the bounding box or clear a filter.</div>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (let k = 0; k < shown; k++) {
+      const i = matchedIndices[k];
+      const mod = catalog.modalities[it.m[i]];
+      const src = catalog.sources[it.s[i]];
+      const unit = catalog.units[it.zu[i]];
+      const lic = catalog.licenses[it.l[i]];
+      const color = (MODALITY_META[mod] || { color: "#888" }).color;
+
+      const row = document.createElement("div");
+      row.className = "item-row" + (i === focusedIdx ? " active" : "");
+      row.dataset.idx = String(i);
+
+      const zText = fmtZ(it.z0[i], it.z1[i], unit);
+      const wdText = it.wd[i] != null ? `water ${Math.round(it.wd[i])} m` : "";
+
+      row.innerHTML = `
+        <div class="item-top">
+          <div class="item-name"><span class="swatch" style="background:${color};margin-right:.35rem"></span>${escapeHtml(it.n[i])}</div>
+          <div class="item-size">${fmtBytes(it.b[i])}</div>
+        </div>
+        <div class="item-meta">
+          <span>${escapeHtml(src)}</span>
+          <span>${escapeHtml(zText)}</span>
+          ${wdText ? `<span>${wdText}</span>` : ""}
+          <span>${it.fc[i].toLocaleString()} file${it.fc[i] === 1 ? "" : "s"}</span>
+          <span>${escapeHtml(lic)}</span>
+        </div>
+        <div class="item-actions">
+          <button class="mini-btn js-files" type="button">Browse S3 files</button>
+          <button class="mini-btn js-copy-cli" type="button">Copy aws cli</button>
+        </div>
+      `;
+
+      row.addEventListener("mouseenter", () => { hoveredIdx = i; requestRender(); });
+      row.addEventListener("mouseleave", () => { if (hoveredIdx === i) { hoveredIdx = -1; requestRender(); } });
+      row.addEventListener("click", (ev) => {
+        if (ev.target.closest(".js-files")) {
+          toggleFileBrowser(row, it.p[i]);
+          return;
+        }
+        if (ev.target.closest(".js-copy-cli")) {
+          const pref = it.p[i];
+          const isDir = pref.endsWith("/");
+          const cmd = isDir
+            ? `aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${pref}" "./${it.id[i].replace(/[^a-zA-Z0-9._-]/g, '_')}/"`
+            : `aws s3 cp --no-sign-request "s3://${BUCKET}/${pref}" .`;
+          navigator.clipboard?.writeText(cmd);
+          showToast("Copied AWS CLI command");
+          return;
+        }
+        focusedIdx = i;
+        rotLon = it.x[i];
+        rotLat = Math.max(-85, Math.min(85, it.y[i]));
+        if (zoom < 2.4) zoom = 2.4;
+        requestRender();
+        renderItemList();
+      });
+
+      frag.appendChild(row);
+    }
+
+    if (shown < matchedIndices.length) {
+      const more = document.createElement("div");
+      more.style.padding = ".75rem 1rem";
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.style.width = "100%";
+      btn.textContent = `Show next 100 (${(matchedIndices.length - shown).toLocaleString()} remaining)`;
+      btn.addEventListener("click", () => { listLimit += 100; renderItemList(); });
+      more.appendChild(btn);
+      frag.appendChild(more);
+    }
+
+    itemListEl.innerHTML = "";
+    itemListEl.appendChild(frag);
+  }
+
+  async function toggleFileBrowser(rowEl, prefix) {
+    const existing = rowEl.querySelector(".file-drawer");
+    if (existing) { existing.remove(); return; }
+    const drawer = document.createElement("div");
+    drawer.className = "file-drawer";
+    drawer.textContent = "Listing S3 objects...";
+    rowEl.appendChild(drawer);
+
+    try {
+      const url = `${BUCKET_URL}?list-type=2&max-keys=50&prefix=${encodeURIComponent(prefix)}`;
+      const resp = await fetch(url);
+      const text = await resp.text();
+      const doc = new DOMParser().parseFromString(text, "application/xml");
+      const objs = Array.from(doc.getElementsByTagName("Contents"));
+      if (!objs.length) {
+        drawer.textContent = "No objects returned for this prefix.";
+        return;
+      }
+      const truncated = doc.getElementsByTagName("IsTruncated")[0]?.textContent === "true";
+      drawer.innerHTML = "";
+      for (const obj of objs) {
+        const key = obj.getElementsByTagName("Key")[0].textContent;
+        const size = parseInt(obj.getElementsByTagName("Size")[0].textContent, 10);
+        const fname = key.split("/").pop() || key;
+        const line = document.createElement("div");
+        line.className = "file-line";
+        const a = document.createElement("a");
+        a.href = BUCKET_URL + key.split("/").map(encodeURIComponent).join("/");
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.download = fname;
+        a.textContent = fname;
+        const sp = document.createElement("span");
+        sp.className = "muted";
+        sp.style.whiteSpace = "nowrap";
+        sp.textContent = fmtBytes(size);
+        line.append(a, sp);
+        drawer.appendChild(line);
+      }
+      if (truncated) {
+        const note = document.createElement("div");
+        note.className = "muted";
+        note.style.paddingTop = ".3rem";
+        note.textContent = "Showing first 50 files. Use the AWS CLI or Python script to download all files.";
+        drawer.appendChild(note);
+      }
+    } catch (err) {
+      drawer.textContent = `Could not list files (${err.message}).`;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function uniquePrefixes(indices) {
+    const it = catalog.items;
+    const seen = new Set();
+    const out = [];
+    for (const i of indices) {
+      const p = it.p[i];
+      if (!seen.has(p)) {
+        seen.add(p);
+        out.push(p);
+      }
+    }
+    return out;
+  }
+
+  // Download handlers
+  document.getElementById("dl-csv").addEventListener("click", () => {
+    if (!matchedIndices.length) return showToast("No datasets selected");
+    const it = catalog.items;
+    const cols = ["item_id","source","modality","name","lon","lat","min_lon","min_lat","max_lon","max_lat","z_min","z_max","z_unit","water_depth_m","file_count","bytes","license","s3_prefix","https_url"];
+    const lines = [cols.join(",")];
+    const esc = v => {
+      const s = v == null ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    for (const i of matchedIndices) {
+      const pref = it.p[i];
+      const url = BUCKET_URL + pref;
+      lines.push([
+        it.id[i], catalog.sources[it.s[i]], catalog.modalities[it.m[i]], it.n[i],
+        it.x[i], it.y[i], it.x0[i], it.y0[i], it.x1[i], it.y1[i],
+        it.z0[i], it.z1[i], catalog.units[it.zu[i]], it.wd[i],
+        it.fc[i], it.b[i], catalog.licenses[it.l[i]], pref, url
+      ].map(esc).join(","));
+    }
+    downloadBlob("veles-osd-selection.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
+    showToast(`Exported ${matchedIndices.length.toLocaleString()} rows to CSV`);
+  });
+
+  document.getElementById("dl-geojson").addEventListener("click", () => {
+    if (!matchedIndices.length) return showToast("No datasets selected");
+    const it = catalog.items;
+    const features = matchedIndices.map(i => ({
+      type: "Feature",
+      geometry: (it.x0[i] === it.x1[i] && it.y0[i] === it.y1[i])
+        ? { type: "Point", coordinates: [it.x[i], it.y[i]] }
+        : { type: "Polygon", coordinates: [[[it.x0[i], it.y0[i]], [it.x1[i], it.y0[i]], [it.x1[i], it.y1[i]], [it.x0[i], it.y1[i]], [it.x0[i], it.y0[i]]]] },
+      properties: {
+        item_id: it.id[i],
+        source: catalog.sources[it.s[i]],
+        modality: catalog.modalities[it.m[i]],
+        name: it.n[i],
+        z_min: it.z0[i],
+        z_max: it.z1[i],
+        z_unit: catalog.units[it.zu[i]],
+        water_depth_m: it.wd[i],
+        file_count: it.fc[i],
+        bytes: it.b[i],
+        license: catalog.licenses[it.l[i]],
+        s3_prefix: it.p[i],
+      },
+    }));
+    const fc = { type: "FeatureCollection", features };
+    downloadBlob("veles-osd-selection.geojson", JSON.stringify(fc), "application/geo+json");
+    showToast(`Exported ${features.length.toLocaleString()} features to GeoJSON`);
+  });
+
+  document.getElementById("dl-sh").addEventListener("click", () => {
+    if (!matchedIndices.length) return showToast("No datasets selected");
+    const prefs = uniquePrefixes(matchedIndices);
+    const st = computeDedupStats(matchedIndices);
+    const lines = [
+      "#!/usr/bin/env bash",
+      "set -euo pipefail",
+      `# Veles Research Open Subsurface Data download script`,
+      `# Selection: ${matchedIndices.length} datasets, ${prefs.length} unique S3 paths, est ${fmtBytes(st.totalBytes)}`,
+      `# Requires AWS CLI (no AWS account or credentials needed)`,
+      `OUT_DIR="\${1:-./veles-osd-download}"`,
+      `mkdir -p "$OUT_DIR"`,
+      "",
+    ];
+    for (const p of prefs) {
+      if (p.endsWith("/")) {
+        lines.push(`aws s3 cp --no-sign-request --recursive "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`);
+      } else {
+        lines.push(`mkdir -p "$(dirname "$OUT_DIR/${p}")" && aws s3 cp --no-sign-request "s3://${BUCKET}/${p}" "$OUT_DIR/${p}"`);
+      }
+    }
+    downloadBlob("download_veles_osd.sh", lines.join("\n") + "\n", "text/x-shellscript");
+    showToast(`Downloaded shell script for ${prefs.length} S3 paths`);
+  });
+
+  document.getElementById("dl-py").addEventListener("click", () => {
+    if (!matchedIndices.length) return showToast("No datasets selected");
+    const prefs = uniquePrefixes(matchedIndices);
+    const st = computeDedupStats(matchedIndices);
+    const script = `#!/usr/bin/env python3
+"""Download selected Veles Research Open Subsurface Data files anonymously from S3.
+Selection: ${matchedIndices.length} datasets, ${prefs.length} S3 paths, est ${fmtBytes(st.totalBytes)}.
+Uses only the Python standard library (no AWS CLI or credentials required).
+"""
+import pathlib, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+
+BUCKET_URL = "${BUCKET_URL}"
+NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+PREFIXES = ${JSON.stringify(prefs, null, 2)}
+
+def list_keys(prefix):
+    if not prefix.endswith("/"):
+        yield prefix
+        return
+    token = None
+    while True:
+        q = {"list-type": "2", "prefix": prefix}
+        if token:
+            q["continuation-token"] = token
+        url = BUCKET_URL + "?" + urllib.parse.urlencode(q)
+        with urllib.request.urlopen(url, timeout=30) as r:
+            xml = ET.fromstring(r.read())
+        for obj in xml.findall("s3:Contents", NS):
+            yield obj.find("s3:Key", NS).text
+        trunc = xml.find("s3:IsTruncated", NS)
+        if trunc is not None and trunc.text == "true":
+            token = xml.find("s3:NextContinuationToken", NS).text
+        else:
+            break
+
+def main():
+    out_dir = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "veles-osd-download")
+    for pref in PREFIXES:
+        for key in list_keys(pref):
+            dest = out_dir / key
+            if dest.exists():
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            url = BUCKET_URL + urllib.parse.quote(key, safe="/:=;,-_.~()[]+")
+            print("GET", key)
+            urllib.request.urlretrieve(url, dest)
+
+if __name__ == "__main__":
+    main()
+`;
+    downloadBlob("download_veles_osd.py", script, "text/x-python");
+    showToast(`Downloaded Python fetcher for ${prefs.length} S3 paths`);
+  });
+
+  document.getElementById("btn-copy-sql").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("sql-preview").textContent);
+    showToast("Copied DuckDB query");
+  });
+
+  // Mode toggle & presets
+  function setMode(m) {
+    mode = m;
+    document.getElementById("mode-rotate").classList.toggle("active", m === "rotate");
+    document.getElementById("mode-box").classList.toggle("active", m === "box");
+    wrap.classList.toggle("box-mode", m === "box");
+  }
+  document.getElementById("mode-rotate").addEventListener("click", () => setMode("rotate"));
+  document.getElementById("mode-box").addEventListener("click", () => setMode("box"));
+
+  document.getElementById("btn-clear-box").addEventListener("click", () => {
+    selBox = null;
+    dragBox = null;
+    applyFilters();
+  });
+
+  document.getElementById("btn-reset-view").addEventListener("click", () => {
+    rotLon = -42; rotLat = 24; zoom = 1.05;
+    requestRender();
+  });
+
+  document.getElementById("btn-apply-box").addEventListener("click", () => {
+    const w = parseFloat(boxW.value), s = parseFloat(boxS.value), e = parseFloat(boxE.value), n = parseFloat(boxN.value);
+    if ([w, s, e, n].some(Number.isNaN)) {
+      selBox = null;
+    } else {
+      selBox = {
+        w: Math.max(-180, Math.min(180, Math.min(w, e))),
+        e: Math.max(-180, Math.min(180, Math.max(w, e))),
+        s: Math.max(-90, Math.min(90, Math.min(s, n))),
+        n: Math.max(-90, Math.min(90, Math.max(s, n))),
+      };
+      rotLon = (selBox.w + selBox.e) / 2;
+      rotLat = (selBox.s + selBox.n) / 2;
+    }
+    applyFilters();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [lon, lat, z] = btn.dataset.view.split(",").map(Number);
+      rotLon = lon; rotLat = lat; zoom = z;
+      requestRender();
+    });
+  });
+
+  document.getElementById("zoom-in").addEventListener("click", () => { zoom = Math.min(14, zoom * 1.45); requestRender(); });
+  document.getElementById("zoom-out").addEventListener("click", () => { zoom = Math.max(0.8, zoom / 1.45); requestRender(); });
+
+  [searchEl, sourceEl, zDomainEl, zMinEl, zMaxEl, includeGlobalEl, sortEl].forEach(el => {
+    el.addEventListener("input", applyFilters);
+    el.addEventListener("change", applyFilters);
+  });
+
+  // Pointer interactions (rotate, shift+drag / box-mode drag, hover hit-test)
+  let ptrDown = false;
+  let ptrMode = "rotate";
+  let downX = 0, downY = 0;
+  let startRotLon = 0, startRotLat = 0;
+  let boxStartLL = null;
+  let moved = false;
+
+  function findNearestPoint(sx, sy) {
+    if (!catalog || !itemVecs) return -1;
+    const { cx, cy, R } = getGlobeMetrics();
+    const { cosL, sinL, cosP, sinP } = rotTrig();
+    let best = -1;
+    let bestD2 = 100; // 10 px radius
+    for (let k = 0; k < matchedIndices.length; k++) {
+      const i = matchedIndices[k];
+      const vx = itemVecs[i * 3], vy = itemVecs[i * 3 + 1], vz = itemVecs[i * 3 + 2];
+      const z1 = vx * sinL + vz * cosL;
+      const z2 = vy * sinP + z1 * cosP;
+      if (z2 < 0) continue;
+      const x1 = vx * cosL - vz * sinL;
+      const y2 = vy * cosP - z1 * sinP;
+      const dx = (cx + x1 * R) - sx;
+      const dy = (cy - y2 * R) - sy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) { bestD2 = d2; best = i; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", (ev) => {
+    canvas.setPointerCapture(ev.pointerId);
+    const rect = canvas.getBoundingClientRect();
+    downX = ev.clientX - rect.left;
+    downY = ev.clientY - rect.top;
+    moved = false;
+    ptrDown = true;
+    wrap.classList.add("dragging");
+
+    if (mode === "box" || ev.shiftKey) {
+      ptrMode = "box";
+      boxStartLL = screenToLonLat(downX, downY, true);
+      dragBox = null;
+    } else {
+      ptrMode = "rotate";
+      startRotLon = rotLon;
+      startRotLat = rotLat;
+    }
+  });
+
+  canvas.addEventListener("pointermove", (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = ev.clientX - rect.left;
+    const sy = ev.clientY - rect.top;
+
+    if (ptrDown) {
+      const dx = sx - downX;
+      const dy = sy - downY;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+
+      if (ptrMode === "rotate") {
+        const { R } = getGlobeMetrics();
+        const degPerPx = (90 / R);
+        rotLon = ((startRotLon - dx * degPerPx + 540) % 360) - 180;
+        rotLat = Math.max(-88, Math.min(88, startRotLat + dy * degPerPx));
+        tooltip.style.display = "none";
+        requestRender();
+      } else if (ptrMode === "box" && boxStartLL) {
+        const curLL = screenToLonLat(sx, sy, true);
+        if (curLL) {
+          dragBox = {
+            w: Math.min(boxStartLL[0], curLL[0]),
+            e: Math.max(boxStartLL[0], curLL[0]),
+            s: Math.min(boxStartLL[1], curLL[1]),
+            n: Math.max(boxStartLL[1], curLL[1]),
+          };
+          requestRender();
+        }
+      }
+      return;
+    }
+
+    const ll = screenToLonLat(sx, sy, false);
+    if (ll) {
+      cursorCoords.textContent = `${ll[1].toFixed(2)} deg N, ${ll[0].toFixed(2)} deg E | ${mode === "box" ? "Click and drag to select box" : "Drag to rotate, Shift+drag to box"}`;
+      const hit = findNearestPoint(sx, sy);
+      if (hit !== hoveredIdx) {
+        hoveredIdx = hit;
+        requestRender();
+      }
+      if (hit >= 0) {
+        const it = catalog.items;
+        tooltip.style.display = "block";
+        tooltip.style.left = Math.min(rect.width - 300, sx + 14) + "px";
+        tooltip.style.top = Math.max(8, sy - 10) + "px";
+        tooltip.innerHTML = `<div class="tt-title">${escapeHtml(it.n[hit])}</div><div class="tt-meta">${escapeHtml(catalog.sources[it.s[hit]])} | ${escapeHtml(fmtZ(it.z0[hit], it.z1[hit], catalog.units[it.zu[hit]]))} | ${fmtBytes(it.b[hit])}</div>`;
+      } else {
+        tooltip.style.display = "none";
+      }
+    } else {
+      tooltip.style.display = "none";
+      if (hoveredIdx !== -1) { hoveredIdx = -1; requestRender(); }
+    }
+  });
+
+  canvas.addEventListener("pointerup", (ev) => {
+    if (!ptrDown) return;
+    ptrDown = false;
+    wrap.classList.remove("dragging");
+    const rect = canvas.getBoundingClientRect();
+    const sx = ev.clientX - rect.left;
+    const sy = ev.clientY - rect.top;
+
+    if (ptrMode === "box" && moved && dragBox) {
+      if ((dragBox.e - dragBox.w) > 0.05 || (dragBox.n - dragBox.s) > 0.05) {
+        selBox = dragBox;
+      }
+      dragBox = null;
+      applyFilters();
+    } else if (!moved) {
+      const hit = findNearestPoint(sx, sy);
+      if (hit >= 0) {
+        focusedIdx = hit;
+        const idxInList = matchedIndices.indexOf(hit);
+        if (idxInList >= listLimit) listLimit = idxInList + 20;
+        renderItemList();
+        const el = itemListEl.querySelector(`.item-row[data-idx="${hit}"]`);
+        el?.scrollIntoView({ block: "nearest" });
+        requestRender();
+      }
+    }
+  });
+
+  canvas.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.18 : 1 / 1.18;
+    zoom = Math.max(0.8, Math.min(14, zoom * factor));
+    requestRender();
+  }, { passive: false });
+
+  window.addEventListener("resize", resizeCanvas);
+
+  // Build modality filter pills
+  function initModalityChips() {
+    const host = document.getElementById("modality-chips");
+    host.innerHTML = "";
+    for (const [key, meta] of Object.entries(MODALITY_META)) {
+      if (!catalog.modalities.includes(key)) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mod-chip";
+      btn.innerHTML = `<span class="swatch" style="background:${meta.color}"></span><span>${meta.label}</span>`;
+      btn.addEventListener("click", () => {
+        if (enabledMods.has(key)) enabledMods.delete(key);
+        else enabledMods.add(key);
+        btn.classList.toggle("off", !enabledMods.has(key));
+        applyFilters();
+      });
+      host.appendChild(btn);
+    }
+  }
+
+  async function loadLand() {
+    for (const url of LAND_URLS) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) {
+          const rings = await r.json();
+          landRings = rings.map(encodeRingVecs);
+          return;
+        }
+      } catch (_) {}
+    }
+  }
+
+  async function init() {
+    resizeCanvas();
+    try {
+      const [_, catResp] = await Promise.all([loadLand(), fetch(INDEX_URL)]);
+      if (!catResp.ok) throw new Error(`HTTP ${catResp.status}`);
+      catalog = await catResp.json();
+
+      const N = catalog.items.x.length;
+      itemVecs = new Float32Array(N * 3);
+      itemModColors = new Array(N);
+      for (let i = 0; i < N; i++) {
+        const [vx, vy, vz] = lonLatToVec(catalog.items.x[i], catalog.items.y[i]);
+        itemVecs[i * 3] = vx;
+        itemVecs[i * 3 + 1] = vy;
+        itemVecs[i * 3 + 2] = vz;
+        const mName = catalog.modalities[catalog.items.m[i]];
+        itemModColors[i] = (MODALITY_META[mName] || { color: "#CBD5E1" }).color;
+      }
+
+      footprints = (catalog.footprints || []).map(fp => ({
+        i: fp.i,
+        s: fp.s,
+        m: fp.m,
+        vecs: encodeRingVecs(fp.r),
+      }));
+
+      // Populate source dropdown
+      sourceEl.innerHTML = `<option value="">All ${catalog.sources.length} sources</option>`;
+      for (const s of catalog.sources) {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = `${s} (${fmtBytes(catalog.meta.source_bytes[s] || 0)})`;
+        sourceEl.appendChild(opt);
+      }
+
+      document.getElementById("hdr-stat").textContent =
+        `${fmtBytes(catalog.meta.total_bytes)} | ${catalog.meta.total_items.toLocaleString()} datasets | ${(catalog.meta.harmonized_measurements || 0).toLocaleString()} point records`;
+
+      initModalityChips();
+      loadingVeil.classList.add("hidden");
+      applyFilters();
+    } catch (err) {
+      loadingMsg.textContent = `Could not load catalog (${err.message}). Check S3 availability.`;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
