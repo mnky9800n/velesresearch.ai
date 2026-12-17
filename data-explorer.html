@@ -786,6 +786,8 @@ canvas#viz-canvas{display:block;width:100%;height:300px;background:#0B1B22}
     geophysics_grid: { label: "Geophysics",      color: "#C084FC" },
     geology_map:     { label: "Geology maps",    color: "#F472B6" },
     waveform:        { label: "Waveforms",       color: "#F87171" },
+    stress:          { label: "Stress map",      color: "#FB7185" },
+    heat_flow:       { label: "Heat flow",       color: "#F59E0B" },
     ocean_surface:   { label: "Ocean surface",   color: "#38BDF8" },
   };
 
@@ -1430,7 +1432,7 @@ canvas#viz-canvas{display:block;width:100%;height:300px;background:#0B1B22}
     for (let k = 0; k < indices.length; k++) {
       const i = indices[k];
       const src = catalog.sources[it.s[i]], pref = it.p[i];
-      if (src === "boem" || src === "boem-frs" || src === "kgs-las" || src === "tellus") {
+      if (src === "boem" || src === "boem-frs" || src === "kgs-las" || src === "tellus" || src === "gfz-wsm" || src === "gfz-heatflow") {
         if (!seenShared.has(pref)) {
           seenShared.add(pref);
           totalBytes += catalog.meta.source_bytes[src] || it.b[i];
@@ -1991,6 +1993,114 @@ canvas#viz-canvas{display:block;width:100%;height:300px;background:#0B1B22}
     captionEl.textContent = `${rows.length.toLocaleString()} harmonized records in area, max depth ${Math.round(maxD).toLocaleString()} m.`;
   }
 
+  async function renderStressRoseLive(idx, titleEl, captionEl) {
+    const it = catalog.items;
+    const box = { w: it.x0[idx] - 0.1, s: it.y0[idx] - 0.1, e: it.x1[idx] + 0.1, n: it.y1[idx] + 0.1 };
+    const tiles = await Promise.all(overlappingTileKeys(box).map(fetchTile));
+    const rows = [];
+    for (const tile of tiles) {
+      if (!tile || !tile.rows) continue;
+      for (const r of tile.rows) if (r[1] === "gfz-wsm" && r[5] >= box.w && r[5] <= box.e && r[4] >= box.s && r[4] <= box.n) rows.push(r);
+    }
+    if (rows.length < 2) throw new Error("No local WSM rows");
+    titleEl.textContent = `World Stress Map 2025 SHmax rose diagram and depth profile (${rows.length.toLocaleString()} indicators)`;
+    const { w, h } = setupVizCanvas();
+
+    // Left: Polar rose diagram (18 bins of 10 deg, mirrored 0-180 -> 180-360)
+    const bins = new Array(18).fill(0);
+    const valid = [];
+    for (const r of rows) {
+      const azi = r[12];
+      if (azi != null && Number.isFinite(azi)) {
+        const a = ((azi % 180) + 180) % 180;
+        bins[Math.min(17, Math.floor(a / 10))]++;
+        valid.push([a, r[6] || 0]);
+      }
+    }
+    const maxB = Math.max(1, ...bins);
+    const rcx = w * 0.26, rcy = h * 0.5, rad = Math.min(w * 0.2, h * 0.38);
+    vizCtx.strokeStyle = "rgba(78,120,135,0.35)";
+    for (const f of [0.33, 0.66, 1]) { vizCtx.beginPath(); vizCtx.arc(rcx, rcy, rad * f, 0, Math.PI * 2); vizCtx.stroke(); }
+    vizCtx.fillStyle = "#8EAAB5"; vizCtx.font = "10px Consolas, monospace";
+    vizCtx.fillText("N", rcx - 3, rcy - rad - 5); vizCtx.fillText("E", rcx + rad + 5, rcy + 3);
+    vizCtx.fillText("S", rcx - 3, rcy + rad + 12); vizCtx.fillText("W", rcx - rad - 13, rcy + 3);
+
+    for (let b = 0; b < 18; b++) {
+      if (!bins[b]) continue;
+      const len = (bins[b] / maxB) * rad;
+      for (const offset of [0, 180]) {
+        const a0 = ((b * 10 + offset) - 90) * DEG;
+        const a1 = (((b + 1) * 10 + offset) - 90) * DEG;
+        vizCtx.beginPath();
+        vizCtx.moveTo(rcx, rcy);
+        vizCtx.arc(rcx, rcy, len, a0, a1);
+        vizCtx.closePath();
+        vizCtx.fillStyle = "rgba(251, 113, 133, 0.68)";
+        vizCtx.fill();
+        vizCtx.strokeStyle = "#FB7185";
+        vizCtx.lineWidth = 0.8;
+        vizCtx.stroke();
+      }
+    }
+
+    // Right: Depth (m) vs SHmax azimuth (0..180 deg)
+    const sx0 = w * 0.54, sw = w * 0.42, padT = 20, padB = 30, ph = h - padT - padB;
+    const maxD = Math.max(1000, ...valid.map(v => v[1]));
+    vizCtx.strokeStyle = "#26434E"; vizCtx.strokeRect(sx0, padT, sw, ph);
+    vizCtx.fillStyle = "#FDA4AF";
+    for (const [a, d] of valid.slice(0, 2000)) {
+      const px = sx0 + (a / 180) * sw;
+      const py = padT + (Math.min(maxD, d) / maxD) * ph;
+      vizCtx.fillRect(px - 1.6, py - 1.6, 3.2, 3.2);
+    }
+    vizCtx.fillStyle = "#DCE6EA"; vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.fillText("0 m", sx0 - 30, padT + 8);
+    vizCtx.fillText(`${(maxD / 1000).toFixed(1)} km`, sx0 - 42, padT + ph);
+    vizCtx.fillText("SHmax azimuth 0 to 180 deg vs depth (SI m)", sx0, h - 10);
+    captionEl.textContent = `${rows.length.toLocaleString()} World Stress Map 2025 indicators in cell (depths converted from km to SI m).`;
+  }
+
+  async function renderHeatFlowLive(idx, titleEl, captionEl) {
+    const it = catalog.items;
+    const box = { w: it.x0[idx] - 0.1, s: it.y0[idx] - 0.1, e: it.x1[idx] + 0.1, n: it.y1[idx] + 0.1 };
+    const tiles = await Promise.all(overlappingTileKeys(box).map(fetchTile));
+    const rows = [];
+    for (const tile of tiles) {
+      if (!tile || !tile.rows) continue;
+      for (const r of tile.rows) if (r[1] === "gfz-heatflow" && r[5] >= box.w && r[5] <= box.e && r[4] >= box.s && r[4] <= box.n) rows.push(r);
+    }
+    if (rows.length < 2) throw new Error("No local heat flow rows");
+    titleEl.textContent = `Global Heat Flow distribution and UTM map (${rows.length.toLocaleString()} sites, SI W/m2)`;
+    const { w, h } = setupVizCanvas();
+    const qs = rows.map(r => r[12]).filter(v => v != null && Number.isFinite(v) && v >= 0 && v <= 0.5);
+    const minQ = Math.min(...qs), maxQ = Math.max(...qs);
+    const bins = 24, counts = new Array(bins).fill(0);
+    for (const q of qs) counts[Math.min(bins - 1, Math.floor(((q - minQ) / (maxQ - minQ || 1)) * bins))]++;
+    const maxC = Math.max(1, ...counts);
+    const padL = 44, padT = 18, padB = 28, hw = w * 0.52 - padL, ph = h - padT - padB;
+    vizCtx.fillStyle = "#F59E0B";
+    for (let b = 0; b < bins; b++) {
+      const bh = (counts[b] / maxC) * ph;
+      vizCtx.fillRect(padL + (b / bins) * hw, padT + ph - bh, Math.max(2, hw / bins - 2), bh);
+    }
+    vizCtx.fillStyle = "#DCE6EA"; vizCtx.font = "10.5px Consolas, monospace";
+    vizCtx.fillText(`Heat flow ${minQ.toFixed(3)} to ${maxQ.toFixed(3)} W/m2 (SI)`, padL, h - 10);
+
+    const sx0 = w * 0.58, sw = w * 0.39;
+    const mnX = Math.min(...rows.map(r => r[7])), mxX = Math.max(...rows.map(r => r[7]));
+    const mnY = Math.min(...rows.map(r => r[8])), mxY = Math.max(...rows.map(r => r[8]));
+    vizCtx.strokeStyle = "#26434E"; vizCtx.strokeRect(sx0, padT, sw, ph);
+    for (const r of rows.slice(0, 2000)) {
+      const px = sx0 + ((r[7] - mnX) / (mxX - mnX || 1)) * sw;
+      const py = padT + ((mxY - r[8]) / (mxY - mnY || 1)) * ph;
+      const frac = Math.min(1, Math.max(0, ((r[12] || 0) - 0.02) / 0.15));
+      vizCtx.fillStyle = `hsl(${215 - frac * 210}, 88%, 58%)`;
+      vizCtx.fillRect(px - 2, py - 2, 4, 4);
+    }
+    vizCtx.fillStyle = "#DCE6EA"; vizCtx.fillText(`UTM Zone ${rows[0][10]} (blue cool -> red hot)`, sx0, h - 10);
+    captionEl.textContent = `${rows.length.toLocaleString()} IHFC Global Heat Flow measurements (rescaled from mW/m2 to SI W/m2 via scale 0.001).`;
+  }
+
   function renderCrustalSchematic(idx, titleEl, captionEl) {
     const it = catalog.items, mod = catalog.modalities[it.m[idx]];
     const color = (MODALITY_META[mod] || { color: "#2DD4BF" }).color;
@@ -2067,6 +2177,8 @@ canvas#viz-canvas{display:block;width:100%;height:300px;background:#0B1B22}
       else if (pkey.toLowerCase().endsWith(".geojson")) await renderMacrostratLive(pkey, vizTitle, vizCap);
       else if (pkey.toLowerCase().endsWith(".rdb")) await renderNwisLive(pkey, vizTitle, vizCap);
       else if (pkey.toLowerCase().endsWith(".tsv") && src === "socat") await renderSocatLive(pkey, vizTitle, vizCap);
+      else if (src === "gfz-wsm") await renderStressRoseLive(idx, vizTitle, vizCap);
+      else if (src === "gfz-heatflow") await renderHeatFlowLive(idx, vizTitle, vizCap);
       else if (["boem", "boem-frs", "kgs-las", "iodp-zenodo", "ldeo-logdb"].includes(src)) await renderHarmonizedBoreholesLive(idx, vizTitle, vizCap);
       else renderCrustalSchematic(idx, vizTitle, vizCap);
     } catch (err) {
