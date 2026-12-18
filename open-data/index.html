@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open subsurface data | veles research</title>
+<meta name="description" content="Public S3 archive of Creative Commons and public-domain subsurface data in us-west-2, hosted with anonymous read access.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://velesresearch.ai/open-data">
+<meta property="og:site_name" content="veles research">
+<meta property="og:title" content="open subsurface data">
+<meta property="og:description" content="Public S3 archive of Creative Commons and public-domain subsurface data in us-west-2.">
+<meta property="og:image" content="https://velesresearch.ai/assets/veles-mark.png">
+<meta property="og:image:secure_url" content="https://velesresearch.ai/assets/veles-mark.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="veles research logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="open subsurface data">
+<meta name="twitter:description" content="Public S3 archive of Creative Commons and public-domain subsurface data in us-west-2.">
+<meta name="twitter:image" content="https://velesresearch.ai/assets/veles-mark.png">
+<link rel="icon" sizes="32x32" href="https://velesresearch.ai/assets/favicon-32.png">
+<link rel="icon" sizes="128x128" href="https://velesresearch.ai/assets/favicon.png">
+<style>
+:root{
+  --bg:#F7F5F0;
+  --surface:#EFECE5;
+  --ink:#111111;
+  --muted:#5A5852;
+  --rule:#D6D1C6;
+  --accent:#04635F;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Consolas,"Lucida Console",Menlo,monospace;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+.wrap{
+  width:100%;
+  max-width:960px;
+  margin:0 auto;
+  padding:0 1.5rem;
+}
+header{
+  padding:1.25rem 0;
+  border-bottom:1px solid var(--rule);
+}
+header .wrap{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  font-size:.95rem;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  text-decoration:none;
+  font-weight:600;
+}
+.brand img{
+  width:34px;
+  height:34px;
+  display:block;
+}
+nav{
+  display:flex;
+  gap:1.5rem;
+}
+nav a{
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+  padding-bottom:2px;
+}
+nav a[aria-current="page"],nav a:hover{
+  border-bottom-color:var(--ink);
+}
+main{
+  flex:1;
+  padding:2.75rem 0 3.5rem;
+}
+h1{
+  margin:0 0 .9rem;
+  font-size:clamp(1.5rem,5vw,2.1rem);
+  font-weight:600;
+  line-height:1.15;
+}
+h2{
+  margin:2.6rem 0 .85rem;
+  font-size:1.05rem;
+  font-weight:600;
+}
+p{
+  margin:0 0 1rem;
+  max-width:68ch;
+}
+.muted{color:var(--muted)}
+.bucket-line{
+  margin:1.25rem 0 1.75rem;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.6rem 1rem;
+}
+.bucket-uri{
+  background:var(--surface);
+  padding:.35rem .6rem;
+  font-size:.92rem;
+}
+.btn{
+  font:inherit;
+  font-size:.82rem;
+  color:var(--ink);
+  background:transparent;
+  border:1px solid var(--rule);
+  padding:.25rem .55rem;
+  cursor:pointer;
+}
+.btn:hover{border-color:var(--ink)}
+.btn.copied{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1rem 1.5rem;
+  padding:1.1rem 0;
+  margin:0 0 2rem;
+  border-top:1px solid var(--ink);
+  border-bottom:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;
+}
+.stat-val{
+  display:block;
+  font-size:1.25rem;
+  font-weight:600;
+  line-height:1.2;
+}
+.stat-lbl{
+  display:block;
+  font-size:.8rem;
+  color:var(--muted);
+  margin-top:.2rem;
+}
+.controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.75rem 1.5rem;
+  margin-bottom:.75rem;
+}
+.filter-input{
+  font:inherit;
+  font-size:.88rem;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--rule);
+  padding:.3rem 0;
+  width:min(100%,22rem);
+}
+.filter-input:focus{border-bottom-color:var(--ink);outline:none}
+.filter-count{
+  font-size:.82rem;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.tbl-wrap{
+  overflow-x:auto;
+  margin:0 -0.25rem;
+  padding:0 0.25rem;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.86rem;
+  font-variant-numeric:tabular-nums;
+}
+th,td{
+  text-align:left;
+  padding:.65rem .75rem .65rem 0;
+  border-bottom:1px solid var(--rule);
+  vertical-align:top;
+}
+th{
+  font-weight:600;
+  color:var(--muted);
+  border-bottom:1.5px solid var(--ink);
+  white-space:nowrap;
+}
+th button{
+  font:inherit;
+  color:inherit;
+  background:none;
+  border:0;
+  padding:0;
+  cursor:pointer;
+}
+th button:hover{color:var(--ink)}
+th.num,td.num{
+  text-align:right;
+  white-space:nowrap;
+}
+td.act{
+  text-align:right;
+  padding-right:0;
+  white-space:nowrap;
+}
+.src-id{font-weight:600;white-space:nowrap}
+.src-id a{text-decoration:none;border-bottom:1px solid var(--rule)}
+.src-id a:hover{border-bottom-color:var(--ink)}
+.lic{white-space:nowrap;color:var(--muted)}
+pre{
+  margin:.6rem 0 1.25rem;
+  padding:.9rem 1rem;
+  background:var(--surface);
+  overflow-x:auto;
+  font-size:.86rem;
+  line-height:1.5;
+  position:relative;
+}
+.code-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:1rem;
+  font-size:.84rem;
+  color:var(--muted);
+  margin-top:1.1rem;
+}
+.links-list{
+  list-style:none;
+  padding:0;
+  margin:.5rem 0 0;
+  display:grid;
+  gap:.45rem;
+}
+.links-list li{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.25rem .75rem;
+}
+.links-list .muted{font-size:.86rem}
+footer{
+  border-top:1px solid var(--rule);
+  padding:1.5rem 0;
+  font-size:.84rem;
+  color:var(--muted);
+}
+footer .wrap{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem 1.5rem;
+}
+@media (max-width:680px){
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  th.hide-sm,td.hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://velesresearch.ai/assets/veles-mark.png" alt="veles research logo" width="34" height="34"><span>veles research</span></a>
+    <nav aria-label="Primary">
+      <a href="/open-data" aria-current="page">data</a>
+      <a href="/data-explorer">data explorer</a>
+      <a href="https://github.com/mnky9800n/open-subsurface-data">github</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>open subsurface data</h1>
+    <p>Creative Commons and public-domain subsurface archives mirrored into one public Amazon S3 bucket in <code>us-west-2</code>. Files are kept byte-for-byte in their original formats under <code>data/original/source=&lt;name&gt;/</code> with anonymous read access and no AWS account required.</p>
+
+    <div class="bucket-line">
+      <span class="bucket-uri">s3://veleslabs-open-subsurface-data</span>
+      <button class="btn" type="button" data-copy="s3://veleslabs-open-subsurface-data">copy uri</button>
+      <span class="muted">region us-west-2, anonymous read</span>
+    </div>
+
+    <div class="summary" aria-label="Bucket summary">
+      <div><span class="stat-val" id="stat-size">--</span><span class="stat-lbl">total size</span></div>
+      <div><span class="stat-val" id="stat-files">--</span><span class="stat-lbl">files</span></div>
+      <div><span class="stat-val" id="stat-sources">--</span><span class="stat-lbl">sources</span></div>
+      <div><span class="stat-val" id="stat-updated">--</span><span class="stat-lbl">scanned utc</span></div>
+    </div>
+
+    <h2>sources in the bucket</h2>
+    <div class="controls">
+      <input class="filter-input" id="filter" type="search" placeholder="filter by source, data type, or license" aria-label="Filter sources">
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="id">source</button></th>
+            <th>contents</th>
+            <th class="hide-sm">license</th>
+            <th class="num"><button type="button" data-sort="objects">files</button></th>
+            <th class="num"><button type="button" data-sort="bytes">size</button></th>
+            <th class="num hide-sm"><button type="button" data-sort="latest">updated</button></th>
+            <th class="act"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <h2>read the bucket</h2>
+
+    <div class="code-head">
+      <span>AWS CLI (no credentials needed)</span>
+      <button class="btn" type="button" data-copy="aws s3 ls --no-sign-request s3://veleslabs-open-subsurface-data/data/original/">copy</button>
+    </div>
+    <pre>aws s3 ls --no-sign-request s3://veleslabs-open-subsurface-data/data/original/
+aws s3 cp --no-sign-request s3://veleslabs-open-subsurface-data/metadata/index/files.csv .</pre>
+
+    <div class="code-head">
+      <span>Python with s3fs</span>
+      <button class="btn" type="button" data-copy="import s3fs&#10;fs = s3fs.S3FileSystem(anon=True)&#10;fs.ls(&quot;veleslabs-open-subsurface-data/data/original/source=sarig&quot;)">copy</button>
+    </div>
+    <pre>import s3fs
+fs = s3fs.S3FileSystem(anon=True)
+fs.ls("veleslabs-open-subsurface-data/data/original/source=sarig")</pre>
+
+    <h2>index, notebook, and benchmarks</h2>
+    <ul class="links-list">
+      <li><a href="/data-explorer">velesresearch.ai/data-explorer</a> <span class="muted">interactive 3D globe with box selection and downloads</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/index/catalog.parquet">data/index/catalog.parquet</a> <span class="muted">unified GeoParquet spatial and depth index across all bucket sources</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/harmonized/measurements.parquet">data/harmonized/measurements.parquet</a> <span class="muted">SI-rescaled point, depth, and UTM measurements (also split into 10 merged layers under <code>data/layers/</code>)</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/data/harmonized/measurements.parquet">data/harmonized/measurements.parquet</a> <span class="muted">harmonized GeoParquet table of individual wells, logs, cores, and sites</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/metadata/index/files.csv">metadata/index/files.csv</a> <span class="muted">file catalog with sizes, checksums, and source URLs</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/metadata/index/seismic/headers.csv">metadata/index/seismic/headers.csv</a> <span class="muted">SEG-Y header scan and geometry ranges</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/metadata/index/seismic/footprints.geojson">metadata/index/seismic/footprints.geojson</a> <span class="muted">survey footprints</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/docs/get-to-know-a-dataset.ipynb">docs/get-to-know-a-dataset.ipynb</a> <span class="muted">tutorial notebook reading straight from S3</span></li>
+      <li><a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/benchmarks/seismic-probe/README.txt">benchmarks/seismic-probe/</a> <span class="muted">51.6 GB (919 objects), CC BY 4.0 and MIT</span></li>
+      <li><a href="https://github.com/mnky9800n/open-subsurface-data">github.com/mnky9800n/open-subsurface-data</a> <span class="muted">tools, index tables, and citation files</span></li>
+    </ul>
+
+    <h2>licensing and credit</h2>
+    <p>Each archive keeps its original Creative Commons (no NC) or public-domain terms. Cite the upstream provider for any source you use; attribution lines and BibTeX records live in <a href="https://veleslabs-open-subsurface-data.s3.us-west-2.amazonaws.com/metadata/index/citations.bib">metadata/index/citations.bib</a>. Index tables and per-survey metadata are CC BY 4.0.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>veles research</span>
+    <span><a href="mailto:john@velesresearch.ai">john@velesresearch.ai</a></span>
+  </div>
+</footer>
+
+<script id="fallback-stats" type="application/json">
+{"bucket":"veleslabs-open-subsurface-data","region":"us-west-2","generated_at":"2026-12-18T23:19:58Z","total_objects":342699,"total_bytes":32469528988415,"sources":[{"id":"namss","objects":10557,"bytes":21425516823397,"latest":"2026-12-18T16:52:51.000Z","description":"USGS 3D marine post-stack seismic (SEG-Y), US offshore","license":"Public domain","url":"https://walrus.wr.usgs.gov/namss/"},{"id":"iodp-zenodo","objects":18022,"bytes":2815833550842,"latest":"2026-11-09T00:22:36.000Z","description":"IODP scientific ocean drilling expedition records on Zenodo","license":"CC BY 4.0 / CC0","url":"https://zenodo.org/communities/iodp"},{"id":"nlog","objects":1786,"bytes":2708182228584,"latest":"2026-12-18T19:15:59.000Z","description":"Dutch North Sea and onshore 3D seismic and borehole data","license":"CC BY 4.0 / CC0","url":"https://www.nlog.nl/"},{"id":"gfz","objects":206709,"bytes":1603290963820,"latest":"2026-12-07T03:23:54.000Z","description":"GFZ Data Services geophysical and subsurface datasets","license":"CC BY 4.0","url":"https://dataservices.gfz-potsdam.de/"},{"id":"namss2d","objects":44527,"bytes":853624508157,"latest":"2026-11-10T12:21:37.000Z","description":"USGS 2D marine seismic lines (SEG-Y), US offshore","license":"Public domain","url":"https://walrus.wr.usgs.gov/namss/"},{"id":"sarig-2d-cubed","objects":96,"bytes":850343106414,"latest":"2026-11-10T18:29:48.000Z","description":"South Australia Cooper Basin 2D-cubed seismic volumes","license":"CC BY 4.0","url":"https://catalog.sarig.sa.gov.au/"},{"id":"sarig","objects":592,"bytes":583225498454,"latest":"2026-11-06T05:01:46.000Z","description":"South Australia 3D post-stack seismic volumes (SEG-Y)","license":"CC BY 4.0","url":"https://catalog.sarig.sa.gov.au/"},{"id":"ga-geophysics","objects":6020,"bytes":370912170354,"latest":"2026-12-17T15:21:16.000Z","description":"Geoscience Australia open airborne and regional geophysics","license":"CC BY 4.0","url":"https://www.ga.gov.au/"},{"id":"pangaea","objects":36311,"bytes":368805056250,"latest":"2026-11-11T09:39:06.000Z","description":"PANGAEA Lithosphere tables, marine seismic cubes, and core files","license":"CC BY 4.0","url":"https://www.pangaea.de/"},{"id":"ingv-instance","objects":6,"bytes":209690670454,"latest":"2026-12-04T22:53:06.000Z","description":"INGV INSTANCE Italian seismic waveform benchmark dataset","license":"CC BY 4.0","url":"https://www.pi.ingv.it/instance/"},{"id":"ldeo-logdb","objects":1424,"bytes":195966892584,"latest":"2026-11-09T00:22:36.000Z","description":"LDEO LogDB downhole wireline and LWD logs (DSDP, ODP, IODP)","license":"CC0 1.0","url":"https://zenodo.org/communities/logdb"},{"id":"zenodo","objects":574,"bytes":187676238035,"latest":"2026-12-18T23:18:34.000Z","description":"Open subsurface and geophysical datasets from Zenodo","license":"CC BY 4.0 / CC0","url":"https://zenodo.org/"},{"id":"iodp","objects":6204,"bytes":99818770628,"latest":"2026-11-14T20:24:02.000Z","description":"IODP site survey seismic and drilling records","license":"CC BY 4.0","url":"https://www.iodp.org/"},{"id":"dgb-terranubis","objects":7,"bytes":42104438468,"latest":"2026-12-04T02:44:02.000Z","description":"dGB Open Seismic Repository projects (F3, Penobscot, others)","license":"CC BY-SA / CC BY","url":"https://terranubis.com/datalist/free"},{"id":"boem-frs","objects":3,"bytes":32365907926,"latest":"2026-11-10T21:40:36.000Z","description":"BOEM/BSEE Gulf of America digital well logs (LAS, DLIS)","license":"Public domain","url":"https://www.data.boem.gov/"},{"id":"sgu","objects":255,"bytes":23012518707,"latest":"2026-12-04T04:25:41.000Z","description":"Geological Survey of Sweden subsurface and geophysical datasets","license":"CC0 1.0","url":"https://www.sgu.se/"},{"id":"bro","objects":19,"bytes":21319503731,"latest":"2026-12-04T03:48:12.000Z","description":"Netherlands Key Registry of the Subsurface (BRO) models and logs","license":"CC0 1.0","url":"https://www.broloket.nl/"},{"id":"socat","objects":27,"bytes":17423142059,"latest":"2026-11-13T23:31:06.000Z","description":"Surface Ocean CO2 Atlas (SOCAT) gridded and cruise tables","license":"CC BY 4.0","url":"https://socat.info/"},{"id":"usgs-cmgds","objects":13,"bytes":15828386997,"latest":"2026-11-14T20:24:17.000Z","description":"USGS Coastal and Marine Geoscience Data System releases","license":"Public domain","url":"https://cmgds.marine.usgs.gov/"},{"id":"tellus","objects":67,"bytes":14428136585,"latest":"2026-12-04T04:45:38.000Z","description":"Geological Survey Ireland Tellus airborne geophysics and geochemistry","license":"CC BY 4.0","url":"https://www.gsi.ie/en-ie/programmes-and-projects/tellus/"},{"id":"kgs-las","objects":20,"bytes":8948433914,"latest":"2026-12-04T04:00:44.000Z","description":"Kansas Geological Survey digital wireline well logs (LAS)","license":"Public domain","url":"https://www.kgs.ku.edu/"},{"id":"doe-gdr","objects":236,"bytes":7152177838,"latest":"2026-12-18T22:37:59.000Z","description":"US DOE Geothermal Data Repository open well, seismic, and thermal submissions","license":"CC BY 4.0","url":"https://gdr.openei.org/"},{"id":"igrac-ggmn","objects":1,"bytes":4979311680,"latest":"2026-12-18T21:58:52.000Z","description":"IGRAC Global Groundwater Monitoring Network (GGMN v1.0) borehole archive","license":"CC BY 4.0","url":"https://zenodo.org/records/21392678"},{"id":"usgs-ncm","objects":33,"bytes":2450924365,"latest":"2026-12-18T21:58:20.000Z","description":"USGS National Crustal Model (depth to basement, 3D geology, thermal grids)","license":"Public domain","url":"https://www.sciencebase.gov/catalog/item/5b046c6ce4b0d8682b96353a"},{"id":"macrostrat","objects":8370,"bytes":1659209659,"latest":"2026-12-04T05:03:51.000Z","description":"Macrostrat stratigraphic columns, units, and lithology tables","license":"CC BY 4.0","url":"https://macrostrat.org/"},{"id":"dataverseno","objects":2,"bytes":1362022390,"latest":"2026-11-14T20:24:18.000Z","description":"UiT DataverseNO open marine seismic surveys","license":"CC BY 4.0","url":"https://dataverse.no/"},{"id":"noaa-emag2","objects":2,"bytes":1167585490,"latest":"2026-12-04T02:01:04.000Z","description":"NOAA EMAG2 global Earth magnetic anomaly grid","license":"Public domain","url":"https://www.ncei.noaa.gov/"},{"id":"glhymps","objects":2,"bytes":1150691448,"latest":"2026-12-04T01:50:35.000Z","description":"GLHYMPS global hydrogeology permeability and porosity maps","license":"CC BY 4.0","url":"https://borealisdata.ca/"},{"id":"usgs-mrdata","objects":8,"bytes":739678259,"latest":"2026-12-18T21:57:04.000Z","description":"USGS North American Magnetic Anomaly and US Bouguer/Isostatic Gravity Grids","license":"Public domain","url":"https://mrdata.usgs.gov/"},{"id":"boem","objects":47,"bytes":302216745,"latest":"2026-11-10T21:40:12.000Z","description":"BOEM Gulf of America well headers, tops, velocities, and sands tables","license":"Public domain","url":"https://www.data.boem.gov/"},{"id":"usgs-nwis","objects":55,"bytes":145439915,"latest":"2026-12-04T02:15:59.000Z","description":"USGS National Water Information System groundwater well tables","license":"Public domain","url":"https://waterdata.usgs.gov/"},{"id":"wamex","objects":701,"bytes":47487038,"latest":"2026-12-04T02:34:51.000Z","description":"Western Australia mineral exploration open-file metadata and tables","license":"CC BY 4.0","url":"https://www.dmp.wa.gov.au/"},{"id":"usgs-qfaults","objects":1,"bytes":32371696,"latest":"2026-12-18T21:53:18.000Z","description":"USGS Quaternary Fault and Fold Database of the United States","license":"Public domain","url":"https://www.usgs.gov/programs/earthquake-hazards/faults"},{"id":"gem-faults","objects":2,"bytes":22925532,"latest":"2026-12-18T22:12:54.000Z","description":"GEM Global Active Faults Database (Africa, Americas, Europe, Asia)","license":"CC BY-SA 4.0","url":"https://github.com/GEMScienceTools/gem-global-active-faults"}]}
+</script>
+<script>
+const BUCKET = "s3://veleslabs-open-subsurface-data";
+const state = { data: null, sort: "bytes", dir: -1, query: "" };
+
+function fmtBytes(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + " TB";
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + " GB";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " MB";
+  return n.toLocaleString() + " B";
+}
+
+function fmtDate(iso) {
+  return iso ? iso.slice(0, 10) : "";
+}
+
+function copyText(text, btn) {
+  if (!navigator.clipboard) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const prev = btn.textContent;
+    btn.textContent = "copied";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = prev;
+      btn.classList.remove("copied");
+    }, 1200);
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) {
+    copyText(btn.getAttribute("data-copy"), btn);
+    return;
+  }
+  const sortBtn = e.target.closest("[data-sort]");
+  if (sortBtn) {
+    const key = sortBtn.getAttribute("data-sort");
+    if (state.sort === key) state.dir *= -1;
+    else { state.sort = key; state.dir = key === "id" ? 1 : -1; }
+    render();
+  }
+});
+
+document.getElementById("filter").addEventListener("input", (e) => {
+  state.query = e.target.value.trim().toLowerCase();
+  render();
+});
+
+function render() {
+  if (!state.data) return;
+  const d = state.data;
+  document.getElementById("stat-size").textContent = fmtBytes(d.total_bytes);
+  document.getElementById("stat-files").textContent = d.total_objects.toLocaleString();
+  document.getElementById("stat-sources").textContent = String(d.sources.length);
+  document.getElementById("stat-updated").textContent = fmtDate(d.generated_at);
+
+  const q = state.query;
+  const rows = d.sources
+    .filter((s) => !q || (s.id + " " + s.description + " " + s.license).toLowerCase().includes(q))
+    .slice()
+    .sort((a, b) => {
+      const k = state.sort;
+      const va = a[k], vb = b[k];
+      if (typeof va === "string") return va.localeCompare(vb) * state.dir;
+      return (va - vb) * state.dir;
+    });
+
+  document.getElementById("filter-count").textContent =
+    rows.length === d.sources.length ? `${rows.length} sources` : `${rows.length} of ${d.sources.length} sources`;
+
+  const tbody = document.getElementById("rows");
+  tbody.innerHTML = "";
+  for (const s of rows) {
+    const tr = document.createElement("tr");
+    const uri = `${BUCKET}/data/original/source=${s.id}/`;
+    const nameHtml = s.url
+      ? `<a href="${s.url}" rel="noopener">${s.id}</a>`
+      : s.id;
+    tr.innerHTML = `
+      <td class="src-id">${nameHtml}</td>
+      <td>${s.description}</td>
+      <td class="lic hide-sm">${s.license}</td>
+      <td class="num">${s.objects.toLocaleString()}</td>
+      <td class="num">${fmtBytes(s.bytes)}</td>
+      <td class="num hide-sm muted">${fmtDate(s.latest)}</td>
+      <td class="act"><button class="btn" type="button" data-copy="${uri}">s3 uri</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+try {
+  state.data = JSON.parse(document.getElementById("fallback-stats").textContent);
+  render();
+} catch (_) {}
+
+fetch("/open-data/stats.json", { cache: "no-cache" })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((json) => {
+    if (json && Array.isArray(json.sources)) {
+      state.data = json;
+      render();
+    }
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
