@@ -1,9 +1,9 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-18T23:19:58Z",
-  "total_objects": 342699,
-  "total_bytes": 32469528988415,
+  "generated_at": "2026-12-18T23:23:09Z",
+  "total_objects": 342703,
+  "total_bytes": 32472511680356,
   "sources": [
     {
       "id": "namss",
@@ -106,9 +106,9 @@
     },
     {
       "id": "zenodo",
-      "objects": 574,
-      "bytes": 187676238035,
-      "latest": "2026-12-18T23:18:34.000Z",
+      "objects": 578,
+      "bytes": 190658929976,
+      "latest": "2026-12-18T23:22:39.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
