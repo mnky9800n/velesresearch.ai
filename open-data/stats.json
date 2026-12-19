@@ -1,15 +1,15 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-18T23:23:09Z",
-  "total_objects": 342703,
-  "total_bytes": 32472511680356,
+  "generated_at": "2026-12-19T11:45:41Z",
+  "total_objects": 342840,
+  "total_bytes": 32626162645198,
   "sources": [
     {
       "id": "namss",
-      "objects": 10557,
-      "bytes": 21425516823397,
-      "latest": "2026-12-18T16:52:51.000Z",
+      "objects": 10571,
+      "bytes": 21534483486642,
+      "latest": "2026-12-19T07:58:57.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
@@ -87,6 +87,15 @@
       "url": "https://www.pangaea.de/"
     },
     {
+      "id": "zenodo",
+      "objects": 701,
+      "bytes": 235343231573,
+      "latest": "2026-12-19T10:41:15.000Z",
+      "description": "Open subsurface and geophysical datasets from Zenodo",
+      "license": "CC BY 4.0 / CC0",
+      "url": "https://zenodo.org/"
+    },
+    {
       "id": "ingv-instance",
       "objects": 6,
       "bytes": 209690670454,
@@ -103,15 +112,6 @@
       "description": "LDEO LogDB downhole wireline and LWD logs (DSDP, ODP, IODP)",
       "license": "CC0 1.0",
       "url": "https://zenodo.org/communities/logdb"
-    },
-    {
-      "id": "zenodo",
-      "objects": 578,
-      "bytes": 190658929976,
-      "latest": "2026-12-18T23:22:39.000Z",
-      "description": "Open subsurface and geophysical datasets from Zenodo",
-      "license": "CC BY 4.0 / CC0",
-      "url": "https://zenodo.org/"
     },
     {
       "id": "iodp",
