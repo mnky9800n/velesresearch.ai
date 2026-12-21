@@ -1,15 +1,15 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-20T11:53:11Z",
-  "total_objects": 344181,
-  "total_bytes": 33399991465429,
+  "generated_at": "2026-12-21T14:45:13Z",
+  "total_objects": 345746,
+  "total_bytes": 33931986139780,
   "sources": [
     {
       "id": "namss",
-      "objects": 10590,
-      "bytes": 21775101087203,
-      "latest": "2026-12-20T09:15:17.000Z",
+      "objects": 10591,
+      "bytes": 21800110699259,
+      "latest": "2026-12-20T11:30:42.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
@@ -42,6 +42,15 @@
       "url": "https://dataservices.gfz-potsdam.de/"
     },
     {
+      "id": "zenodo",
+      "objects": 3587,
+      "bytes": 1275539513538,
+      "latest": "2026-12-21T14:40:09.000Z",
+      "description": "Open subsurface and geophysical datasets from Zenodo",
+      "license": "CC BY 4.0 / CC0",
+      "url": "https://zenodo.org/"
+    },
+    {
       "id": "namss2d",
       "objects": 44527,
       "bytes": 853624508157,
@@ -58,15 +67,6 @@
       "description": "South Australia Cooper Basin 2D-cubed seismic volumes",
       "license": "CC BY 4.0",
       "url": "https://catalog.sarig.sa.gov.au/"
-    },
-    {
-      "id": "zenodo",
-      "objects": 2023,
-      "bytes": 768554451243,
-      "latest": "2026-12-20T11:50:50.000Z",
-      "description": "Open subsurface and geophysical datasets from Zenodo",
-      "license": "CC BY 4.0 / CC0",
-      "url": "https://zenodo.org/"
     },
     {
       "id": "sarig",
