@@ -1,9 +1,9 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-24T13:35:53Z",
-  "total_objects": 350888,
-  "total_bytes": 35094129488711,
+  "generated_at": "2026-12-25T13:26:44Z",
+  "total_objects": 351709,
+  "total_bytes": 35618156424671,
   "sources": [
     {
       "id": "namss",
@@ -13,6 +13,15 @@
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
+    },
+    {
+      "id": "zenodo",
+      "objects": 9550,
+      "bytes": 2961709798429,
+      "latest": "2026-12-25T13:16:31.000Z",
+      "description": "Open subsurface and geophysical datasets from Zenodo",
+      "license": "CC BY 4.0 / CC0",
+      "url": "https://zenodo.org/"
     },
     {
       "id": "iodp-zenodo",
@@ -31,15 +40,6 @@
       "description": "Dutch North Sea and onshore 3D seismic and borehole data",
       "license": "CC BY 4.0 / CC0",
       "url": "https://www.nlog.nl/"
-    },
-    {
-      "id": "zenodo",
-      "objects": 8729,
-      "bytes": 2437682862469,
-      "latest": "2026-12-24T13:26:31.000Z",
-      "description": "Open subsurface and geophysical datasets from Zenodo",
-      "license": "CC BY 4.0 / CC0",
-      "url": "https://zenodo.org/"
     },
     {
       "id": "gfz",
