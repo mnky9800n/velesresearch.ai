@@ -1,9 +1,9 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-26T12:45:01Z",
-  "total_objects": 352166,
-  "total_bytes": 36083921491801,
+  "generated_at": "2026-12-27T12:56:31Z",
+  "total_objects": 353420,
+  "total_bytes": 36617717380996,
   "sources": [
     {
       "id": "namss",
@@ -16,9 +16,9 @@
     },
     {
       "id": "zenodo",
-      "objects": 10007,
-      "bytes": 3427474865559,
-      "latest": "2026-12-26T10:04:48.000Z",
+      "objects": 11223,
+      "bytes": 3960249847647,
+      "latest": "2026-12-27T12:30:12.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
@@ -267,6 +267,15 @@
       "url": "https://mrdata.usgs.gov/"
     },
     {
+      "id": "usgs-vs30",
+      "objects": 1,
+      "bytes": 610189275,
+      "latest": "2026-12-27T02:24:04.000Z",
+      "description": "usgs-vs30 archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "boem",
       "objects": 47,
       "bytes": 302216745,
@@ -276,6 +285,15 @@
       "url": "https://www.data.boem.gov/"
     },
     {
+      "id": "usgs-karst",
+      "objects": 1,
+      "bytes": 282254948,
+      "latest": "2026-12-27T02:23:48.000Z",
+      "description": "usgs-karst archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "usgs-nwis",
       "objects": 55,
       "bytes": 145439915,
@@ -283,6 +301,15 @@
       "description": "USGS National Water Information System groundwater well tables",
       "license": "Public domain",
       "url": "https://waterdata.usgs.gov/"
+    },
+    {
+      "id": "usgs-landslides",
+      "objects": 7,
+      "bytes": 64560647,
+      "latest": "2026-12-27T02:23:59.000Z",
+      "description": "usgs-landslides archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "wamex",
@@ -303,6 +330,24 @@
       "url": "https://www.usgs.gov/programs/earthquake-hazards/faults"
     },
     {
+      "id": "usgs-orphaned-wells",
+      "objects": 4,
+      "bytes": 31286848,
+      "latest": "2026-12-27T02:31:01.000Z",
+      "description": "usgs-orphaned-wells archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "usgs-aquifers",
+      "objects": 6,
+      "bytes": 28676890,
+      "latest": "2026-12-27T02:21:40.000Z",
+      "description": "usgs-aquifers archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "gem-faults",
       "objects": 2,
       "bytes": 22925532,
@@ -310,6 +355,15 @@
       "description": "GEM Global Active Faults Database (Africa, Americas, Europe, Asia)",
       "license": "CC BY-SA 4.0",
       "url": "https://github.com/GEMScienceTools/gem-global-active-faults"
+    },
+    {
+      "id": "usgs-usmin",
+      "objects": 19,
+      "bytes": 3938499,
+      "latest": "2026-12-27T02:25:25.000Z",
+      "description": "usgs-usmin archive",
+      "license": "CC / Public domain",
+      "url": ""
     }
   ]
 }
