@@ -1,27 +1,36 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-27T12:56:31Z",
-  "total_objects": 353420,
-  "total_bytes": 36617717380996,
+  "generated_at": "2026-12-28T16:00:59Z",
+  "total_objects": 353991,
+  "total_bytes": 37305491937572,
   "sources": [
     {
       "id": "namss",
-      "objects": 10591,
-      "bytes": 21800110699259,
-      "latest": "2026-12-20T11:30:42.000Z",
+      "objects": 10615,
+      "bytes": 21806235751532,
+      "latest": "2026-12-28T15:06:55.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
     },
     {
       "id": "zenodo",
-      "objects": 11223,
-      "bytes": 3960249847647,
-      "latest": "2026-12-27T12:30:12.000Z",
+      "objects": 11763,
+      "bytes": 4445203839482,
+      "latest": "2026-12-28T15:57:47.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
+    },
+    {
+      "id": "nlog",
+      "objects": 1793,
+      "bytes": 2904877741052,
+      "latest": "2026-12-28T14:56:09.000Z",
+      "description": "Dutch North Sea and onshore 3D seismic and borehole data",
+      "license": "CC BY 4.0 / CC0",
+      "url": "https://www.nlog.nl/"
     },
     {
       "id": "iodp-zenodo",
@@ -31,15 +40,6 @@
       "description": "IODP scientific ocean drilling expedition records on Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/communities/iodp"
-    },
-    {
-      "id": "nlog",
-      "objects": 1786,
-      "bytes": 2708182228584,
-      "latest": "2026-12-18T19:15:59.000Z",
-      "description": "Dutch North Sea and onshore 3D seismic and borehole data",
-      "license": "CC BY 4.0 / CC0",
-      "url": "https://www.nlog.nl/"
     },
     {
       "id": "gfz",
