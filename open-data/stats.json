@@ -1,33 +1,33 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-30T13:56:32Z",
-  "total_objects": 355636,
-  "total_bytes": 39029105843536,
+  "generated_at": "2026-12-31T14:11:45Z",
+  "total_objects": 361823,
+  "total_bytes": 40342364792766,
   "sources": [
     {
       "id": "namss",
-      "objects": 10783,
-      "bytes": 22079080127578,
-      "latest": "2026-12-30T13:26:54.000Z",
+      "objects": 10839,
+      "bytes": 22287583747629,
+      "latest": "2026-12-31T13:51:53.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
     },
     {
       "id": "zenodo",
-      "objects": 13205,
-      "bytes": 5255176826712,
-      "latest": "2026-12-30T13:52:29.000Z",
+      "objects": 14422,
+      "bytes": 5745697374444,
+      "latest": "2026-12-31T10:50:05.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
     },
     {
       "id": "nlog",
-      "objects": 1810,
-      "bytes": 3492964694630,
-      "latest": "2026-12-30T08:44:01.000Z",
+      "objects": 1815,
+      "bytes": 3786360949527,
+      "latest": "2026-12-30T19:29:43.000Z",
       "description": "Dutch North Sea and onshore 3D seismic and borehole data",
       "license": "CC BY 4.0 / CC0",
       "url": "https://www.nlog.nl/"
@@ -114,6 +114,15 @@
       "url": "https://zenodo.org/communities/logdb"
     },
     {
+      "id": "utah-forge",
+      "objects": 928,
+      "bytes": 128903667168,
+      "latest": "2026-12-31T14:03:45.000Z",
+      "description": "utah-forge archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "iodp",
       "objects": 6204,
       "bytes": 99818770628,
@@ -121,6 +130,15 @@
       "description": "IODP site survey seismic and drilling records",
       "license": "CC BY 4.0",
       "url": "https://www.iodp.org/"
+    },
+    {
+      "id": "icdp-drilling",
+      "objects": 834,
+      "bytes": 75339776245,
+      "latest": "2026-12-31T09:48:59.000Z",
+      "description": "icdp-drilling archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "dgb-terranubis",
@@ -141,6 +159,15 @@
       "url": "https://www.data.boem.gov/"
     },
     {
+      "id": "usgs-earthmri",
+      "objects": 177,
+      "bytes": 30072797816,
+      "latest": "2026-12-31T05:29:25.000Z",
+      "description": "usgs-earthmri archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "sgu",
       "objects": 255,
       "bytes": 23012518707,
@@ -159,6 +186,15 @@
       "url": "https://www.broloket.nl/"
     },
     {
+      "id": "gebco-2024",
+      "objects": 9,
+      "bytes": 20772732812,
+      "latest": "2026-12-31T03:55:55.000Z",
+      "description": "gebco-2024 archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "socat",
       "objects": 27,
       "bytes": 17423142059,
@@ -166,6 +202,15 @@
       "description": "Surface Ocean CO2 Atlas (SOCAT) gridded and cruise tables",
       "license": "CC BY 4.0",
       "url": "https://socat.info/"
+    },
+    {
+      "id": "ga-auslamp",
+      "objects": 123,
+      "bytes": 17324332644,
+      "latest": "2026-12-31T07:19:57.000Z",
+      "description": "ga-auslamp archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "usgs-cmgds",
@@ -186,6 +231,15 @@
       "url": "https://www.gsi.ie/en-ie/programmes-and-projects/tellus/"
     },
     {
+      "id": "noaa-etopo2022",
+      "objects": 356,
+      "bytes": 12434701594,
+      "latest": "2026-12-31T03:19:30.000Z",
+      "description": "noaa-etopo2022 archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "kgs-las",
       "objects": 20,
       "bytes": 8948433914,
@@ -193,6 +247,24 @@
       "description": "Kansas Geological Survey digital wireline well logs (LAS)",
       "license": "Public domain",
       "url": "https://www.kgs.ku.edu/"
+    },
+    {
+      "id": "usgs-sgmc-3d",
+      "objects": 656,
+      "bytes": 8867096250,
+      "latest": "2026-12-31T10:27:28.000Z",
+      "description": "usgs-sgmc-3d archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "earthscope-emc",
+      "objects": 292,
+      "bytes": 8650450857,
+      "latest": "2026-12-31T02:23:09.000Z",
+      "description": "earthscope-emc archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "doe-gdr",
@@ -204,6 +276,15 @@
       "url": "https://gdr.openei.org/"
     },
     {
+      "id": "noaa-trackline",
+      "objects": 243,
+      "bytes": 5091264400,
+      "latest": "2026-12-31T06:18:24.000Z",
+      "description": "noaa-trackline archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "igrac-ggmn",
       "objects": 1,
       "bytes": 4979311680,
@@ -213,6 +294,33 @@
       "url": "https://zenodo.org/records/21392678"
     },
     {
+      "id": "usgs-npra",
+      "objects": 178,
+      "bytes": 2828455765,
+      "latest": "2026-12-31T04:56:50.000Z",
+      "description": "usgs-npra archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "usgs-ngdb",
+      "objects": 36,
+      "bytes": 2789599120,
+      "latest": "2026-12-31T02:04:50.000Z",
+      "description": "usgs-ngdb archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "icgem-gravity",
+      "objects": 98,
+      "bytes": 2685463519,
+      "latest": "2026-12-31T04:57:55.000Z",
+      "description": "icgem-gravity archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "usgs-ncm",
       "objects": 33,
       "bytes": 2450924365,
@@ -220,6 +328,24 @@
       "description": "USGS National Crustal Model (depth to basement, 3D geology, thermal grids)",
       "license": "Public domain",
       "url": "https://www.sciencebase.gov/catalog/item/5b046c6ce4b0d8682b96353a"
+    },
+    {
+      "id": "smu-ngds-bht",
+      "objects": 109,
+      "bytes": 2028119110,
+      "latest": "2026-12-31T04:48:43.000Z",
+      "description": "smu-ngds-bht archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "geochem-global",
+      "objects": 104,
+      "bytes": 1978826969,
+      "latest": "2026-12-31T02:10:36.000Z",
+      "description": "geochem-global archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "macrostrat",
@@ -258,6 +384,15 @@
       "url": "https://borealisdata.ca/"
     },
     {
+      "id": "usgs-slab2",
+      "objects": 387,
+      "bytes": 806334035,
+      "latest": "2026-12-31T01:58:41.000Z",
+      "description": "usgs-slab2 archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "usgs-mrdata",
       "objects": 8,
       "bytes": 739678259,
@@ -294,6 +429,15 @@
       "url": ""
     },
     {
+      "id": "usgs-comcat",
+      "objects": 128,
+      "bytes": 157385728,
+      "latest": "2026-12-31T04:52:36.000Z",
+      "description": "usgs-comcat archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "usgs-nwis",
       "objects": 55,
       "bytes": 145439915,
@@ -301,6 +445,15 @@
       "description": "USGS National Water Information System groundwater well tables",
       "license": "Public domain",
       "url": "https://waterdata.usgs.gov/"
+    },
+    {
+      "id": "usgs-produced-waters",
+      "objects": 5,
+      "bytes": 105334921,
+      "latest": "2026-12-31T01:52:29.000Z",
+      "description": "usgs-produced-waters archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "usgs-landslides",
@@ -362,6 +515,15 @@
       "bytes": 3938499,
       "latest": "2026-12-27T02:25:25.000Z",
       "description": "usgs-usmin archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "usgs-borehole-logs",
+      "objects": 246,
+      "bytes": 2187597,
+      "latest": "2026-12-31T14:10:56.000Z",
+      "description": "usgs-borehole-logs archive",
       "license": "CC / Public domain",
       "url": ""
     }
