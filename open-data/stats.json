@@ -1,33 +1,33 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2026-12-31T14:11:45Z",
-  "total_objects": 361823,
-  "total_bytes": 40342364792766,
+  "generated_at": "2027-01-01T14:46:54Z",
+  "total_objects": 368620,
+  "total_bytes": 42579270629486,
   "sources": [
     {
       "id": "namss",
-      "objects": 10839,
-      "bytes": 22287583747629,
-      "latest": "2026-12-31T13:51:53.000Z",
+      "objects": 10876,
+      "bytes": 22431983628627,
+      "latest": "2027-01-01T14:23:35.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
     },
     {
       "id": "zenodo",
-      "objects": 14422,
-      "bytes": 5745697374444,
-      "latest": "2026-12-31T10:50:05.000Z",
+      "objects": 16206,
+      "bytes": 6299433555037,
+      "latest": "2027-01-01T14:43:49.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
     },
     {
       "id": "nlog",
-      "objects": 1815,
-      "bytes": 3786360949527,
-      "latest": "2026-12-30T19:29:43.000Z",
+      "objects": 1817,
+      "bytes": 3925748471402,
+      "latest": "2026-12-31T19:46:24.000Z",
       "description": "Dutch North Sea and onshore 3D seismic and borehole data",
       "license": "CC BY 4.0 / CC0",
       "url": "https://www.nlog.nl/"
@@ -69,6 +69,15 @@
       "url": "https://catalog.sarig.sa.gov.au/"
     },
     {
+      "id": "nevada-doe-gdr",
+      "objects": 790,
+      "bytes": 775011696589,
+      "latest": "2027-01-01T14:32:34.000Z",
+      "description": "nevada-doe-gdr archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "sarig",
       "objects": 592,
       "bytes": 583225498454,
@@ -76,6 +85,15 @@
       "description": "South Australia 3D post-stack seismic volumes (SEG-Y)",
       "license": "CC BY 4.0",
       "url": "https://catalog.sarig.sa.gov.au/"
+    },
+    {
+      "id": "utah-forge",
+      "objects": 973,
+      "bytes": 462002618427,
+      "latest": "2026-12-31T23:32:45.000Z",
+      "description": "utah-forge archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "ga-geophysics",
@@ -114,11 +132,11 @@
       "url": "https://zenodo.org/communities/logdb"
     },
     {
-      "id": "utah-forge",
-      "objects": 928,
-      "bytes": 128903667168,
-      "latest": "2026-12-31T14:03:45.000Z",
-      "description": "utah-forge archive",
+      "id": "ga-boreholes-3d",
+      "objects": 368,
+      "bytes": 132000365195,
+      "latest": "2027-01-01T03:20:17.000Z",
+      "description": "ga-boreholes-3d archive",
       "license": "CC / Public domain",
       "url": ""
     },
@@ -141,6 +159,24 @@
       "url": ""
     },
     {
+      "id": "doe-gdr",
+      "objects": 1134,
+      "bytes": 54794404220,
+      "latest": "2027-01-01T00:33:43.000Z",
+      "description": "US DOE Geothermal Data Repository open well, seismic, and thermal submissions",
+      "license": "CC BY 4.0",
+      "url": "https://gdr.openei.org/"
+    },
+    {
+      "id": "smu-ngds-bht",
+      "objects": 129,
+      "bytes": 49090310082,
+      "latest": "2026-12-31T20:54:48.000Z",
+      "description": "smu-ngds-bht archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "dgb-terranubis",
       "objects": 7,
       "bytes": 42104438468,
@@ -148,6 +184,15 @@
       "description": "dGB Open Seismic Repository projects (F3, Penobscot, others)",
       "license": "CC BY-SA / CC BY",
       "url": "https://terranubis.com/datalist/free"
+    },
+    {
+      "id": "usgs-borehole-logs",
+      "objects": 1164,
+      "bytes": 35674574385,
+      "latest": "2026-12-31T18:09:45.000Z",
+      "description": "usgs-borehole-logs archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "boem-frs",
@@ -164,6 +209,15 @@
       "bytes": 30072797816,
       "latest": "2026-12-31T05:29:25.000Z",
       "description": "usgs-earthmri archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "usgs-mt",
+      "objects": 1870,
+      "bytes": 28666059562,
+      "latest": "2027-01-01T14:45:22.000Z",
+      "description": "usgs-mt archive",
       "license": "CC / Public domain",
       "url": ""
     },
@@ -267,15 +321,6 @@
       "url": ""
     },
     {
-      "id": "doe-gdr",
-      "objects": 236,
-      "bytes": 7152177838,
-      "latest": "2026-12-18T22:37:59.000Z",
-      "description": "US DOE Geothermal Data Repository open well, seismic, and thermal submissions",
-      "license": "CC BY 4.0",
-      "url": "https://gdr.openei.org/"
-    },
-    {
       "id": "noaa-trackline",
       "objects": 243,
       "bytes": 5091264400,
@@ -328,15 +373,6 @@
       "description": "USGS National Crustal Model (depth to basement, 3D geology, thermal grids)",
       "license": "Public domain",
       "url": "https://www.sciencebase.gov/catalog/item/5b046c6ce4b0d8682b96353a"
-    },
-    {
-      "id": "smu-ngds-bht",
-      "objects": 109,
-      "bytes": 2028119110,
-      "latest": "2026-12-31T04:48:43.000Z",
-      "description": "smu-ngds-bht archive",
-      "license": "CC / Public domain",
-      "url": ""
     },
     {
       "id": "geochem-global",
@@ -429,6 +465,15 @@
       "url": ""
     },
     {
+      "id": "nevada-ndwr",
+      "objects": 16,
+      "bytes": 170144108,
+      "latest": "2026-12-31T21:27:21.000Z",
+      "description": "nevada-ndwr archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "usgs-comcat",
       "objects": 128,
       "bytes": 157385728,
@@ -461,6 +506,15 @@
       "bytes": 64560647,
       "latest": "2026-12-27T02:23:59.000Z",
       "description": "usgs-landslides archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "nevada-ndom",
+      "objects": 49,
+      "bytes": 58232399,
+      "latest": "2026-12-31T21:36:03.000Z",
+      "description": "nevada-ndom archive",
       "license": "CC / Public domain",
       "url": ""
     },
@@ -515,15 +569,6 @@
       "bytes": 3938499,
       "latest": "2026-12-27T02:25:25.000Z",
       "description": "usgs-usmin archive",
-      "license": "CC / Public domain",
-      "url": ""
-    },
-    {
-      "id": "usgs-borehole-logs",
-      "objects": 246,
-      "bytes": 2187597,
-      "latest": "2026-12-31T14:10:56.000Z",
-      "description": "usgs-borehole-logs archive",
       "license": "CC / Public domain",
       "url": ""
     }
