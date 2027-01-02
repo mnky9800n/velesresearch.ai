@@ -1,33 +1,33 @@
 {
   "bucket": "veleslabs-open-subsurface-data",
   "region": "us-west-2",
-  "generated_at": "2027-01-01T14:46:54Z",
-  "total_objects": 368620,
-  "total_bytes": 42579270629486,
+  "generated_at": "2027-01-02T13:22:03Z",
+  "total_objects": 371440,
+  "total_bytes": 43589146996787,
   "sources": [
     {
       "id": "namss",
-      "objects": 10876,
-      "bytes": 22431983628627,
-      "latest": "2027-01-01T14:23:35.000Z",
+      "objects": 10905,
+      "bytes": 22565519152252,
+      "latest": "2027-01-02T08:14:09.000Z",
       "description": "USGS 3D marine post-stack seismic (SEG-Y), US offshore",
       "license": "Public domain",
       "url": "https://walrus.wr.usgs.gov/namss/"
     },
     {
       "id": "zenodo",
-      "objects": 16206,
-      "bytes": 6299433555037,
-      "latest": "2027-01-01T14:43:49.000Z",
+      "objects": 16741,
+      "bytes": 6402139207502,
+      "latest": "2027-01-02T12:56:35.000Z",
       "description": "Open subsurface and geophysical datasets from Zenodo",
       "license": "CC BY 4.0 / CC0",
       "url": "https://zenodo.org/"
     },
     {
       "id": "nlog",
-      "objects": 1817,
-      "bytes": 3925748471402,
-      "latest": "2026-12-31T19:46:24.000Z",
+      "objects": 1820,
+      "bytes": 4235774393606,
+      "latest": "2027-01-02T05:17:46.000Z",
       "description": "Dutch North Sea and onshore 3D seismic and borehole data",
       "license": "CC BY 4.0 / CC0",
       "url": "https://www.nlog.nl/"
@@ -51,6 +51,15 @@
       "url": "https://dataservices.gfz-potsdam.de/"
     },
     {
+      "id": "nevada-doe-gdr",
+      "objects": 951,
+      "bytes": 1182447762050,
+      "latest": "2027-01-02T00:06:41.000Z",
+      "description": "nevada-doe-gdr archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "namss2d",
       "objects": 44527,
       "bytes": 853624508157,
@@ -67,15 +76,6 @@
       "description": "South Australia Cooper Basin 2D-cubed seismic volumes",
       "license": "CC BY 4.0",
       "url": "https://catalog.sarig.sa.gov.au/"
-    },
-    {
-      "id": "nevada-doe-gdr",
-      "objects": 790,
-      "bytes": 775011696589,
-      "latest": "2027-01-01T14:32:34.000Z",
-      "description": "nevada-doe-gdr archive",
-      "license": "CC / Public domain",
-      "url": ""
     },
     {
       "id": "sarig",
@@ -159,6 +159,15 @@
       "url": ""
     },
     {
+      "id": "usgs-mt",
+      "objects": 2012,
+      "bytes": 74341628799,
+      "latest": "2027-01-02T13:12:58.000Z",
+      "description": "usgs-mt archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
       "id": "doe-gdr",
       "objects": 1134,
       "bytes": 54794404220,
@@ -209,15 +218,6 @@
       "bytes": 30072797816,
       "latest": "2026-12-31T05:29:25.000Z",
       "description": "usgs-earthmri archive",
-      "license": "CC / Public domain",
-      "url": ""
-    },
-    {
-      "id": "usgs-mt",
-      "objects": 1870,
-      "bytes": 28666059562,
-      "latest": "2027-01-01T14:45:22.000Z",
-      "description": "usgs-mt archive",
       "license": "CC / Public domain",
       "url": ""
     },
@@ -290,6 +290,15 @@
       "bytes": 12434701594,
       "latest": "2026-12-31T03:19:30.000Z",
       "description": "noaa-etopo2022 archive",
+      "license": "CC / Public domain",
+      "url": ""
+    },
+    {
+      "id": "nevada-usgs-geophysics",
+      "objects": 1794,
+      "bytes": 9774151068,
+      "latest": "2027-01-02T13:07:20.000Z",
+      "description": "nevada-usgs-geophysics archive",
       "license": "CC / Public domain",
       "url": ""
     },
@@ -436,6 +445,15 @@
       "description": "USGS North American Magnetic Anomaly and US Bouguer/Isostatic Gravity Grids",
       "license": "Public domain",
       "url": "https://mrdata.usgs.gov/"
+    },
+    {
+      "id": "nevada-nbmg",
+      "objects": 156,
+      "bytes": 723483241,
+      "latest": "2027-01-02T00:53:28.000Z",
+      "description": "nevada-nbmg archive",
+      "license": "CC / Public domain",
+      "url": ""
     },
     {
       "id": "usgs-vs30",
